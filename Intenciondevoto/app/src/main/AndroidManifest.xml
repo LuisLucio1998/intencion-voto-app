@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:screenOrientation="portrait"
+        android:theme="@style/Base.Theme.IntencionDeVoto.DarkActionBar"
+
+        tools:targetApi="31"
+        tools:ignore="DiscouragedApi">
+        <activity
+            android:name=".AddUserCandidatosActivity"
+            android:label="Candidatos"
+            android:exported="false" />
+        <activity
+            android:name=".RegistroCiudadanoActivity"
+            android:exported="false"
+            android:label="@string/registro_ciudadano" />
+        <activity
+            android:name=".ListadoCiudadanoActivity"
+            android:exported="false"
+            android:label="@string/listado_ciudadano" />
+        <activity
+            android:name=".AddViviendaActivity"
+            android:exported="false"
+            android:label="Agregar registro de vivienda" />
+        <activity
+            android:name=".MenuPrincipalActivity"
+            android:exported="false"
+            android:label="@string/title_activity_menu_principal" />
+        <activity
+            android:name=".AddUserActivity"
+            android:exported="false"
+            android:label="Crear usuario" />
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.IntencionDeVoto">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

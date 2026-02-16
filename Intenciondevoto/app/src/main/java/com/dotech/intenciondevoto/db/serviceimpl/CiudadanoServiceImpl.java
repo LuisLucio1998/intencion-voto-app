@@ -1,0 +1,45 @@
+package com.dotech.intenciondevoto.db.serviceimpl;
+
+import android.content.Context;
+import android.util.Log;
+
+import com.dotech.intenciondevoto.db.service.ICiudadanoService;
+import com.dotech.intenciondevoto.db.tables.Ciudadano;
+import com.j256.ormlite.stmt.QueryBuilder;
+import com.j256.ormlite.stmt.Where;
+
+import java.sql.SQLException;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class CiudadanoServiceImpl extends DBServiceImpl<Ciudadano> implements ICiudadanoService {
+    public CiudadanoServiceImpl(Context context) {
+        super(context, Ciudadano.class);
+    }
+
+    @Override
+    public List<Ciudadano> getCiudadanosByIdVivienda(int idVivienda) {
+        try {
+            QueryBuilder<Ciudadano, ?> qb = daoImpl.getDao().queryBuilder();
+            Where<Ciudadano, ?> where = qb.where();
+            where.eq("viviendaId", idVivienda);
+            return qb.query();
+        } catch (SQLException e) {
+            Log.d(TAG, "getCiudadanosByIdVivienda: ", e);
+            lasterror = "No se pudo obtener las viviendas: " + e.getMessage();
+            return null;
+        }
+    }
+
+    @Override
+    public String getIdCiudadanos() {
+        try {
+            return daoImpl.getDao().queryBuilder().selectColumns("id").query().stream().map(c ->
+                    (CharSequence) (c.getId() + "")).collect(Collectors.joining(","));
+        } catch (SQLException e) {
+            Log.d(TAG, "getIdCiudadanos: ", e);
+            lasterror = "No se pudo obtener las viviendas: " + e.getMessage();
+            return "";
+        }
+    }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/navigation_home">
+
+    <fragment
+        android:id="@+id/navigation_home"
+        android:name="com.dotech.intenciondevoto.ui.viviendas.ViviendasFragment"
+        android:label="@string/viviendas"
+        tools:layout="@layout/fragment_viviendas" />
+
+    <fragment
+        android:id="@+id/navigation_notifications"
+        android:name="com.dotech.intenciondevoto.ui.settings.SettingsFragment"
+        android:label="@string/title_settings"
+        tools:layout="@layout/fragment_settings" />
+    <fragment
+        android:id="@+id/navigation_ciudadano"
+        android:name="com.dotech.intenciondevoto.ui.ciudadanos.CiudadanosFragment"
+        android:label="@string/listado_ciudadano" />
+</navigation>

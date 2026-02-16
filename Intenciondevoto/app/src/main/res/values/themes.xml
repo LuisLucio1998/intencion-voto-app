@@ -1,0 +1,75 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.IntencionDeVoto" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Customize your light theme here. -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primaryDark</item>
+        <item name="actionBarStyle">@style/Base.Theme.IntencionDeVoto.ActionBar</item>
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:textColorSecondary">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+
+        <item name="android:windowLightStatusBar">true</item>
+
+    </style>
+
+    <style name="Theme.IntencionDeVoto" parent="Base.Theme.IntencionDeVoto" />
+
+    <style name="Base.Theme.IntencionDeVoto.ActionBar" parent="Widget.MaterialComponents.Light.ActionBar.Solid">
+        <item name="background">@color/primary</item>
+        <item name="titleTextStyle">@style/Base.Theme.IntencionDeVoto.ActionBar.TitleStyle</item>
+    </style>
+
+    <style name="Base.Theme.IntencionDeVoto.ActionBar.TitleStyle" parent="@style/TextAppearance.Material3.ActionBar.Title">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Base.Theme.IntencionDeVoto.DarkActionBar" parent="Theme.Material3.Light">
+        <!-- Customize your light theme here. -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primaryDark</item>
+        <item name="android:textColorPrimary">@color/white</item>
+
+        <!--This line changes the color of icons in toolbar (back, overflow menu icons)-->
+        <item name="android:textColorSecondary">@color/white</item>
+        <item name="actionBarStyle">@style/Base.Theme.IntencionDeVoto.DarkActionBar.ActionBarStyle</item>
+        <item name="android:statusBarColor">@color/primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:iconTint">@color/white</item>
+        <item name="colorControlNormal">@color/white</item>
+
+    </style>
+
+
+    <style name="Base.Theme.IntencionDeVoto.DarkActionBar.ActionBarStyle" parent="Widget.MaterialComponents.Light.ActionBar.Solid">
+        <item name="background">@color/primary</item>
+        <item name="titleTextStyle">@style/Base.Theme.IntencionDeVoto.ActionBar.TitleStyle</item>
+    </style>
+
+    <style name="template_itemSpinner" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textColor">@color/design_template_azulEjemplo</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
+    <style name="template_textViewDynamics" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textColor">@color/design_template_azulEjemplo</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Base.Theme.AppMovil.textviews" parent="Widget.AppCompat.TextView">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+
+    <style name="Base.Theme.AppMovil.textviews.mediumtextbold" parent="Widget.AppCompat.TextView">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Base.Theme.AppMovil.textviews.list_text" parent="Widget.AppCompat.TextView">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+</resources>

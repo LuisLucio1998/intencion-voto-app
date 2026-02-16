@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Intencion de voto</string>
+    <string name="create_user">¿No tiene un usuario? Crear un usuario</string>
+    <string name="hint">Hint_id</string>
+    <string name="column">column</string>
+    <string name="no_internet_connection">No tiene conexión a internet</string>
+    <string name="title_activity_menu_principal">MenuPrincipal</string>
+    <string name="title_settings">Settings</string>
+    <string name="viviendas">Viviendas</string>
+    <string name="logout">LogOut</string>
+    <string name="si">Si</string>
+    <string name="no">No</string>
+    <string name="personas_num">Número de personas: %d</string>
+    <string name="registro_ciudadano">Registro Ciudadano</string>
+    <string name="preferences_system">com.dotech.intenciondevoto.preference_key</string>
+    <string name="lastSync">lastSync</string>
+    <string name="listado_ciudadano">Listado Ciudadano</string>
+    <string name="lastSincCatalogs">sincronizacionCatalogosLast</string>
+    <string name="info_array">info_array</string>
+    <string name="id_candidato">id_candidato</string>
+    <string name="total_de_ciudadanos">Total de ciudadanos: %d</string>
+    <string name="version">Version %s (%d)</string>
+
+</resources>

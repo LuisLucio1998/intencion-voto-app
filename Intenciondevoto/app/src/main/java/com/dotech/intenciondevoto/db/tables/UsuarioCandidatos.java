@@ -16,7 +16,7 @@ public class UsuarioCandidatos {
     @DatabaseField(id = true)
     private int id;
     @DatabaseField()
-    private int idUsuario;
+    private int idusuario;
 
     @DatabaseField()
     private int candidatoid;
@@ -26,17 +26,17 @@ public class UsuarioCandidatos {
 
     // no existen en la tabla de base de datos pero se agregaron para no tener que hacer join a cada rato por el nombre y cargo
     @DatabaseField()
-    private String nombreCargo;
+    private String nombrecargo;
 
     @DatabaseField()
-    private String nombreCandidato;
+    private String nombrecandidato;
 
     public int getId() {
         return id;
     }
 
     public int getIdUsuario() {
-        return idUsuario;
+        return idusuario;
     }
 
     public int getCandidatoid() {
@@ -48,11 +48,11 @@ public class UsuarioCandidatos {
     }
 
     public String getNombreCandidato() {
-        return nombreCandidato;
+        return nombrecandidato;
     }
 
     public String getNombreCargo() {
-        return nombreCargo;
+        return nombrecargo;
     }
 
     public static List<UsuarioCandidatos> resulsetToUsuarioCandidatos(ResultSet resultSet) {

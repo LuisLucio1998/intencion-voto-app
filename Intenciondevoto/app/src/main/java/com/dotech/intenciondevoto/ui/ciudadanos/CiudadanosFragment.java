@@ -5,9 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.SearchView;
@@ -15,21 +12,18 @@ import android.widget.SearchView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.dotech.intenciondevoto.ListadoCiudadanoActivity;
-import com.dotech.intenciondevoto.R;
 import com.dotech.intenciondevoto.RegistroCiudadanoActivity;
 import com.dotech.intenciondevoto.databinding.FragmentCiudadanosBinding;
 import com.dotech.intenciondevoto.db.serviceimpl.CiudadanoServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.IntencionCiudadanoServiceImpl;
 import com.dotech.intenciondevoto.db.tables.Ciudadano;
-import com.dotech.intenciondevoto.db.tables.IntencionCiudadano;
+import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
 import com.dotech.intenciondevoto.recyclerviews.AccionClickListener;
 import com.dotech.intenciondevoto.recyclerviews.listado_ciudadano.CiudadanoItem;
 import com.dotech.intenciondevoto.recyclerviews.listado_ciudadano.ListCiudadanoRecyclerAdapter;
@@ -125,7 +119,7 @@ public class CiudadanosFragment extends Fragment implements AccionClickListener<
     @NonNull
     private List<CiudadanoItem> getAllCiudadanoItems() {
         IntencionCiudadanoServiceImpl intencionCiudadanoService = new IntencionCiudadanoServiceImpl(requireContext());
-        List<IntencionCiudadano> intCiudadanoList = intencionCiudadanoService.getAll();
+        List<CiudadanoIntencion> intCiudadanoList = intencionCiudadanoService.getAll();
         List<CiudadanoItem> ciudadanoList = new ArrayList<>();
         for (Ciudadano ciudadano : ciudadanoService.getAll()) {
             CiudadanoItem item = new CiudadanoItem();

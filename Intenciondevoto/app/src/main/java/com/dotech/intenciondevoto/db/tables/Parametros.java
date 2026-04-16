@@ -15,7 +15,7 @@ import java.util.List;
 public class Parametros {
     public static final String TAG = Parametros.class.getName();
     @DatabaseField(id = true)
-    private int idParametro;
+    private int idparametro;
     @DatabaseField()
     private String descripcion;
     @DatabaseField()
@@ -24,7 +24,7 @@ public class Parametros {
     private String valor;
 
     public int getIdParametro() {
-        return idParametro;
+        return idparametro;
     }
 
     public String getDescripcion() {

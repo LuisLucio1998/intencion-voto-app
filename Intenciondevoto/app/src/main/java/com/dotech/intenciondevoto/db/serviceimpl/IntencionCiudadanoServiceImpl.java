@@ -4,11 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.dotech.intenciondevoto.RegistroCiudadanoActivity;
-import com.dotech.intenciondevoto.db.service.ICiudadanoService;
-import com.dotech.intenciondevoto.db.tables.Candidato;
-import com.dotech.intenciondevoto.db.tables.Ciudadano;
-import com.dotech.intenciondevoto.db.tables.IntencionCiudadano;
-import com.dotech.intenciondevoto.db.tables.Vivienda;
+import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.UpdateBuilder;
 import com.j256.ormlite.stmt.Where;
@@ -16,14 +12,14 @@ import com.j256.ormlite.stmt.Where;
 import java.sql.SQLException;
 import java.util.List;
 
-public class IntencionCiudadanoServiceImpl extends DBServiceImpl<IntencionCiudadano>  {
+public class IntencionCiudadanoServiceImpl extends DBServiceImpl<CiudadanoIntencion>  {
     public IntencionCiudadanoServiceImpl(Context context) {
-        super(context, IntencionCiudadano.class);
+        super(context, CiudadanoIntencion.class);
     }
-    public List<IntencionCiudadano> getIntencionCiudanoByIdCiudadano(int idCiudadano){
+    public List<CiudadanoIntencion> getIntencionCiudanoByIdCiudadano(int idCiudadano){
         try {
-            QueryBuilder<IntencionCiudadano, ?> qb = daoImpl.getDao().queryBuilder();
-            Where<IntencionCiudadano, ?> where = qb.where();
+            QueryBuilder<CiudadanoIntencion, ?> qb = daoImpl.getDao().queryBuilder();
+            Where<CiudadanoIntencion, ?> where = qb.where();
             where.eq("idCiudadano", idCiudadano);
             return qb.query();
         } catch (SQLException e) {
@@ -36,12 +32,12 @@ public class IntencionCiudadanoServiceImpl extends DBServiceImpl<IntencionCiudad
     public boolean actualizarIntencion(int idCiudadano, List<RegistroCiudadanoActivity.CandidatosObject> candidatos) {
         try {
             for (RegistroCiudadanoActivity.CandidatosObject candidato : candidatos) {
-                UpdateBuilder<IntencionCiudadano, Object> updateBuilder = daoImpl.getDao().updateBuilder();
+                UpdateBuilder<CiudadanoIntencion, Object> updateBuilder = daoImpl.getDao().updateBuilder();
                 updateBuilder.where().eq("idCiudadano", idCiudadano)
                         .and().eq("idCargo", candidato.getIdCargo());
                 updateBuilder.updateColumnValue("intencionVoto", "Si");
                 updateBuilder.updateColumnValue("promovido", candidato.isPromovido() ? "Si" : "No");
-                updateBuilder.updateColumnValue("nombreCandidato", candidato.getNombre());
+                updateBuilder.updateColumnValue("nombrecandidato", candidato.getNombre());
                 updateBuilder.update();
             }
             return true;

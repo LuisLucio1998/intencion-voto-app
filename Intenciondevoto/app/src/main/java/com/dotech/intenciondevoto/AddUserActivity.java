@@ -74,11 +74,11 @@ public class AddUserActivity extends AppCompatActivity {
                 err = "El correo no es válido";
             }
             usuario.setCorreo(valor);
-            valor = hashMap.get("zona");
+            valor = hashMap.get("distrito");
             if (valor == null || !Common.checkIfNumber(valor)) {
-                err = "La zona ingresada es inválida";
+                err = "El distrito ingresada es inválida";
             } else {
-                usuario.setZona(Integer.parseInt(valor));
+                usuario.setIdDistrito(Integer.parseInt(valor));
             }
             String cargoStr = hashMap.get("cargo_p");
             if (cargoStr == null || !cargoStr.contains("true")) {
@@ -100,7 +100,7 @@ public class AddUserActivity extends AppCompatActivity {
             Handler handler = new Handler(Looper.getMainLooper());
             executor.execute(() -> {
                 QueryRequest request = new QueryRequest();
-                Distrito resp = request.getDistrito(idEstado, usuario.getZona());
+                Distrito resp = request.getDistrito(idEstado, usuario.getIdDistrito());
                 if (resp != null) {
                     boolean est = request.getCandidatosByEstado(catalogosService, idEstado, idMunicipio, resp.getId(), integerList);
                     request.cerrarConexion();
@@ -153,7 +153,7 @@ public class AddUserActivity extends AppCompatActivity {
             Log.d("idMunicipio", "fillCoponents: ");
         }));
         List<Cargo> candidatosList = catalogosService.getCargoService().getAll();
-        compontentResourceList.add(new CompontentResource<>("Zona/Distrito", 3, InputType.TYPE_CLASS_NUMBER, "zona"));
+        compontentResourceList.add(new CompontentResource<>("Distrito", 3, InputType.TYPE_CLASS_NUMBER, "distrito"));
         compontentResourceList.add(new CompontentResource<>("Seleccione los cargos"));
         compontentResourceList.add(new CompontentResource<>("Cargos", Cargo::getDescripcion, "cargo", candidatosList, 3, (cargo, tag, i, checked) -> {
             if (checked) {

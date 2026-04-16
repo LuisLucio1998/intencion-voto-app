@@ -3,18 +3,12 @@ package com.dotech.intenciondevoto.db.serviceimpl;
 import android.content.Context;
 import android.util.Log;
 
-import com.dotech.intenciondevoto.db.DaoImpl;
-import com.dotech.intenciondevoto.db.service.IUsuarioService;
-import com.dotech.intenciondevoto.db.tables.IntencionCiudadano;
-import com.dotech.intenciondevoto.db.tables.Usuario;
 import com.dotech.intenciondevoto.db.tables.UsuarioCandidatos;
-import com.dotech.intenciondevoto.db.tables.Vivienda;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.Where;
 
 import java.sql.SQLException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class UsuarioCandidatosServiceImpl extends DBServiceImpl<UsuarioCandidatos> {
 
@@ -25,7 +19,7 @@ public class UsuarioCandidatosServiceImpl extends DBServiceImpl<UsuarioCandidato
     public UsuarioCandidatos getIdCandidatoByIdCargo(int idCargo) {
         try {
             QueryBuilder<UsuarioCandidatos, ?> qb = daoImpl.getDao().queryBuilder();
-            Where<UsuarioCandidatos, ?> where = qb.selectColumns("candidatoid", "nombreCandidato").where();
+            Where<UsuarioCandidatos, ?> where = qb.selectColumns("candidatoid", "nombrecandidato").where();
             where.eq("idcargo", idCargo);
             List<UsuarioCandidatos> cand = qb.query();
             if(cand != null && !cand.isEmpty()) {

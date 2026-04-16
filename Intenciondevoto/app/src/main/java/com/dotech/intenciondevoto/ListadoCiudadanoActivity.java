@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.dotech.intenciondevoto.db.serviceimpl.CiudadanoServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.IntencionCiudadanoServiceImpl;
 import com.dotech.intenciondevoto.db.tables.Ciudadano;
-import com.dotech.intenciondevoto.db.tables.IntencionCiudadano;
+import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
 import com.dotech.intenciondevoto.recyclerviews.AccionClickListener;
 import com.dotech.intenciondevoto.recyclerviews.listado_ciudadano.CiudadanoItem;
 import com.dotech.intenciondevoto.recyclerviews.listado_ciudadano.ListCiudadanoRecyclerAdapter;
@@ -65,7 +65,7 @@ public class ListadoCiudadanoActivity extends AppCompatActivity implements Accio
     private List<CiudadanoItem> getCiudadanoItems(int idVivienda) {
         CiudadanoServiceImpl ciudadanoService = new CiudadanoServiceImpl(this);
         IntencionCiudadanoServiceImpl intencionCiudadanoService = new IntencionCiudadanoServiceImpl(this);
-        List<IntencionCiudadano> intCiudadanoList = intencionCiudadanoService.getAll();
+        List<CiudadanoIntencion> intCiudadanoList = intencionCiudadanoService.getAll();
         List<CiudadanoItem> ciudadanoList = new ArrayList<>();
         for (Ciudadano ciudadano : ciudadanoService.getCiudadanosByIdVivienda(idVivienda)) {
             CiudadanoItem item = new CiudadanoItem();

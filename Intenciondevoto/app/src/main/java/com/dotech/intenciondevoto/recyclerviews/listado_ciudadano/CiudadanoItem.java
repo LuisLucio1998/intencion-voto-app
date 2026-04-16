@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.HashMap;
 
 public class CiudadanoItem {
-    private String edad;
+    private int edad;
     private String nombre;
     private String apellido;
     private String sexo;
@@ -14,11 +14,11 @@ public class CiudadanoItem {
     private IntencionItem[] intencionesVotos; // key es el cargo, y value si intencion
     private int idCiudadano;
     private int idVivienda;
-    public String getEdad() {
+    public int getEdad() {
         return edad;
     }
 
-    public void setEdad(String edad) {
+    public void setEdad(int edad) {
         this.edad = edad;
     }
 

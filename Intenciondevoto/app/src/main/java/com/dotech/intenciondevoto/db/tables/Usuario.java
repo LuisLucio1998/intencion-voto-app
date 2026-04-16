@@ -1,5 +1,7 @@
 package com.dotech.intenciondevoto.db.tables;
 
+import androidx.annotation.NonNull;
+
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
@@ -37,11 +39,11 @@ public class Usuario implements Serializable {
     @DatabaseField()
     private String coordinadorapellido;
     @DatabaseField()
-    private int zona;
+    private int iddistrito;
     @DatabaseField()
-    private int estadoId;
+    private int estadoid;
     @DatabaseField()
-    private int municipioId;
+    private int municipioid;
     public int getId() {
         return id;
     }
@@ -74,8 +76,8 @@ public class Usuario implements Serializable {
         return coordinadorapellido;
     }
 
-    public int getZona() {
-        return zona;
+    public int getIdDistrito() {
+        return iddistrito;
     }
 
 
@@ -121,23 +123,29 @@ public class Usuario implements Serializable {
         this.coordinadorapellido = coordinadorapellido;
     }
 
-    public void setZona(int zona) {
-        this.zona = zona;
+    public void setIdDistrito(int idDistrito) {
+        this.iddistrito = idDistrito;
     }
 
     public int getEstadoId() {
-        return estadoId;
+        return estadoid;
     }
 
     public void setEstadoId(int estadoId) {
-        this.estadoId = estadoId;
+        this.estadoid = estadoId;
     }
 
     public int getMunicipioId() {
-        return municipioId;
+        return municipioid;
     }
 
     public void setMunicipioId(int municipioId) {
-        this.municipioId = municipioId;
+        this.municipioid = municipioId;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return  "user " + nombre + ", correo " + correo + ", id " + id;
     }
 }

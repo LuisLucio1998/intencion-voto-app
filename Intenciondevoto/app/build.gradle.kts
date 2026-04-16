@@ -1,3 +1,5 @@
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 plugins {
     alias(libs.plugins.androidApplication)
 }
@@ -19,7 +21,10 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             applicationVariants.all {
                 val variant = this
                 variant.outputs
@@ -38,7 +43,10 @@ android {
                 variant.outputs
                     .map { it as com.android.build.gradle.internal.api.BaseVariantOutputImpl }
                     .forEach { output ->
-                        val outputFileName = "intencion-Voto-d.apk"
+                        val ahora = LocalDateTime.now()
+                        // Definir el formato deseado
+                        val formato = DateTimeFormatter.ofPattern("dd_MM_yyyy")
+                        val outputFileName = "intencion-Voto-d-${ahora.format(formato)}.apk"
                         println("OutputFileName: $outputFileName")
                         output.outputFileName = outputFileName
                     }
@@ -60,7 +68,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
-    implementation ("org.postgresql:postgresql:42.2.5")
+    implementation("org.postgresql:postgresql:42.2.5")
     // orm
     implementation("com.j256.ormlite:ormlite-android:5.3")
     implementation("com.j256.ormlite:ormlite-core:5.3")

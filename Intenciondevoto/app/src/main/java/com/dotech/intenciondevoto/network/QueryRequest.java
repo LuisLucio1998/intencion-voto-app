@@ -23,7 +23,7 @@ import com.dotech.intenciondevoto.db.tables.Cargo;
 import com.dotech.intenciondevoto.db.tables.Ciudadano;
 import com.dotech.intenciondevoto.db.tables.Distrito;
 import com.dotech.intenciondevoto.db.tables.Estado;
-import com.dotech.intenciondevoto.db.tables.IntencionCiudadano;
+import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
 import com.dotech.intenciondevoto.db.tables.Municipio;
 import com.dotech.intenciondevoto.db.tables.Parametros;
 import com.dotech.intenciondevoto.db.tables.Partido;
@@ -35,7 +35,6 @@ import com.dotech.intenciondevoto.utils.Common;
 
 import org.jetbrains.annotations.Contract;
 
-import java.sql.Array;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -44,7 +43,6 @@ import java.sql.Statement;
 import java.text.DateFormat;
 import java.text.Normalizer;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -87,10 +85,10 @@ public class QueryRequest extends DBPostgresqlConnection {
             return null;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select usuario.*, cand.nombre as \"nombreCandidato\", cargo.descripcion as nombreCargo " +
-                    " from \"tbUsuarioCandidatos\" usuario" +
-                    " inner join \"ctCandidatos\" cand on usuario.candidatoid = cand.\"idCandidato\"" +
-                    " inner join \"ctCargo\" cargo on usuario.idcargo = cargo.id" +
+            PreparedStatement statement = conn.prepareStatement("select usuario.*, cand.nombre as \"nombrecandidato\", cargo.descripcion as nombrecargo, cand.idcargo " +
+                    " from \"tbusuariocandidatos\" usuario" +
+                    " inner join \"ctcandidatos\" cand on usuario.candidatoid = cand.\"idcandidato\"" +
+                    " inner join \"ctcargo\" cargo on cand.idcargo = cargo.id" +
                     " where idusuario = ?");
             statement.setInt(1, id);
             ResultSet resultSet = statement.executeQuery();
@@ -136,7 +134,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             return false;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"ctPartido\"");
+            PreparedStatement statement = conn.prepareStatement("select * from \"ctpartido\"");
             ResultSet resultSet = statement.executeQuery();
             List<Partido> partidoList = Partido.resulsetToPartido(resultSet);
             if (partidoList == null) {
@@ -160,7 +158,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             return false;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"ctCargo\" where \"activo\" = ?");
+            PreparedStatement statement = conn.prepareStatement("select * from \"ctcargo\" where \"activo\" = ?");
             statement.setBoolean(1, true);
             ResultSet resultSet = statement.executeQuery();
             List<Cargo> cargoList = Cargo.resulsetToCargo(resultSet);
@@ -185,7 +183,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             return false;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"ctParametros\"");
+            PreparedStatement statement = conn.prepareStatement("select * from \"ctparametros\"");
             ResultSet resultSet = statement.executeQuery();
             List<Parametros> parametrosList = Parametros.resulsetToParametros(resultSet);
             if (parametrosList == null) {
@@ -209,7 +207,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             return false;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"ctSegmentoCategorias\" where year = ?");
+            PreparedStatement statement = conn.prepareStatement("select * from \"ctsegmentocategorias\" where year = ?");
             statement.setInt(1, year);
             ResultSet resultSet = statement.executeQuery();
             List<SegmentoCategorias> segmentoCategorias = SegmentoCategorias.resulsetToSegmentoCategorias(resultSet);
@@ -228,25 +226,34 @@ public class QueryRequest extends DBPostgresqlConnection {
         }
     }
 
+    /**
+     * Genera el query para obtener los candidatos que apoya y las otras opciones de candidatos de la region
+     * @param cargosList lista de cargos que se van a encuestar.
+     * @param year anio de la eleccion
+     * @param idEstado id del estado del encuestador
+     * @param idMunicipio id del municipio del encuestador
+     * @param idDistrito id de distrito del encuestador
+     * @return query para obtener todos los candidatos de la eleccion
+     */
     @NonNull
-    private static String getCandidatosQuery(List<Integer> list, int year, int idEstado, int idMunicipio, int idDistrito) {
-        String query = "select * from \"ctCandidatos\" where year = " + year + " and (case \"idCargo\"";
-        if (list.contains(1)) {
-            query += " when 1 then \"idEstado\" = " + idEstado;
+    private static String getCandidatosQuery(List<Integer> cargosList, int year, int idEstado, int idMunicipio, int idDistrito) {
+        String query = "select * from \"ctcandidatos\" where year = " + year + " and (case \"idcargo\"";
+        if (cargosList.contains(1)) { // senador es por estado
+            query += " when 1 then \"idestado\" = " + idEstado;
         }
-        if (list.contains(2)) {
-            query += " when 2 then \"idEstado\" = " + idEstado + " and \"idMunicipio\" = " + idMunicipio;
+        if (cargosList.contains(2)) { // alcalde influye en un estado y un municipio
+            query += " when 2 then \"idestado\" = " + idEstado + " and \"idmunicipio\" = " + idMunicipio;
         }
-        if (list.contains(3)) {
-            query += " when 3 then \"idEstado\" = " + idEstado;
+        if (cargosList.contains(3)) { // gobernador es por estado
+            query += " when 3 then \"idestado\" = " + idEstado;
         }
-        if (list.contains(4)) {
-            query += " when 4 then \"idEstado\" = " + idEstado + " and  \"idDistrito\" = " + idDistrito;
+        if (cargosList.contains(4)) { // diputado es por distrito
+            query += " when 4 then \"idestado\" = " + idEstado + " and  \"iddistrito\" = " + idDistrito;
         }
-        if (list.contains(5)) {
+        if (cargosList.contains(5)) { // presidente
             query += " when 5 then true";
         }
-        query += " else false end) order by \"idCandidato\"";
+        query += " else false end) order by \"idcandidato\"";
         return query;
     }
 
@@ -271,7 +278,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             return null;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"Usuario\" where telefono = ? and contrasena = ?");
+            PreparedStatement statement = conn.prepareStatement("select * from \"usuario\" where telefono = ? and contrasena = ?");
             statement.setString(1, user);
             statement.setString(2, password);
             ResultSet resultSet = statement.executeQuery();
@@ -288,9 +295,9 @@ public class QueryRequest extends DBPostgresqlConnection {
             return false;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("INSERT INTO public.\"Usuario\" (correo, contrasena, " +
-                    "nombre, apellido, telefono, role, \"externalId\", coordinadornombre," +
-                    "coordinadorapellido, zona, \"estadoId\", \"municipioId\") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = conn.prepareStatement("INSERT INTO public.\"usuario\" (correo, contrasena, " +
+                    "nombre, apellido, telefono, role, \"externalid\", coordinadornombre," +
+                    "coordinadorapellido, iddistrito, \"estadoid\", \"municipioid\") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, usuario.getCorreo());
             String telefono = usuario.getTelefono();
             statement.setString(2, telefono.substring(telefono.length() - 4));
@@ -301,7 +308,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             statement.setString(7, "");
             statement.setString(8, usuario.getCoordinadornombre());
             statement.setString(9, usuario.getCoordinadorapellido());
-            statement.setInt(10, usuario.getZona());
+            statement.setInt(10, usuario.getIdDistrito());
             statement.setInt(11, usuario.getEstadoId());
             statement.setInt(12, usuario.getMunicipioId());
             if (statement.executeUpdate() == 0) {
@@ -313,7 +320,7 @@ public class QueryRequest extends DBPostgresqlConnection {
                 usuario.setId(rs.getInt(1));
             }
             // inserta el usuario detalle
-            StringBuilder resultSet = new StringBuilder("INSERT INTO public.\"tbUsuarioCandidatos\" (idusuario, candidatoid, idcargo) values ");
+            StringBuilder resultSet = new StringBuilder("INSERT INTO public.\"tbusuariocandidatos\" (idusuario, candidatoid, idcargo) values ");
             boolean includeComma = false;
             for (Map.Entry<Integer, Integer> canEntry : candidatosMap.entrySet()) {
                 if (canEntry.getValue() != -1) {
@@ -365,7 +372,7 @@ public class QueryRequest extends DBPostgresqlConnection {
         try {
             String dirConvertida = vivienda.getCalle() + vivienda.getNumero() + vivienda.getColonia() + vivienda.getCodigopostal() + vivienda.getMunicipio() + vivienda.getEstado();
             dirConvertida = stripAccents(dirConvertida.toUpperCase(Locale.getDefault()).replaceAll(" ", ""));
-            PreparedStatement statement = conn.prepareStatement("select id from \"Vivienda\" " +
+            PreparedStatement statement = conn.prepareStatement("select id from \"vivienda\" " +
                     "where replace(UPPER(translate(concat(calle,numero,colonia, codigopostal, municipio, estado),'áéíóúÁÉÍÓÚäëïöüÄËÏÖÜ', 'aeiouAEIOUaeiouAEIOU')), ' ','') " +
                     " = ?");
             statement.setString(1, dirConvertida);
@@ -375,8 +382,8 @@ public class QueryRequest extends DBPostgresqlConnection {
                 return null;
             }
             // insertamos si no existia la vivienda
-            statement = conn.prepareStatement("INSERT INTO \"Vivienda\" " +
-                    "(colonia, calle, numero, codigopostal, \"externalId\", \"usuarioId\", estado, municipio)\n" +
+            statement = conn.prepareStatement("INSERT INTO \"vivienda\" " +
+                    "(colonia, calle, numero, codigopostal, \"externalid\", \"usuarioid\", estado, municipio)\n" +
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, vivienda.getColonia());
             ;
@@ -408,7 +415,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             return null;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"Vivienda\" where \"usuarioId\" = ?");
+            PreparedStatement statement = conn.prepareStatement("select * from \"vivienda\" where \"usuarioid\" = ?");
             statement.setInt(1, idUsuario);
             ResultSet resultSet = statement.executeQuery();
             List<Vivienda> viviendaList = Vivienda.resulsetToVivienda(resultSet);
@@ -427,13 +434,13 @@ public class QueryRequest extends DBPostgresqlConnection {
             // obtenemos ciudadanointencion
             String ciudadanosArray = ciudadanoService.getIdCiudadanos();
             if (ciudadanosArray != null && !ciudadanosArray.isEmpty()) {
-                statement = conn.prepareStatement("select cin.id, cin.\"idCiudadano\", cin.\"idCargo\", cin.\"intencionVoto\", cin.\"idCandidato\",cin.promovido, carg.descripcion \"nombreCargo\",  cand.nombre \"nombreCandidato\" " +
-                        " from  \"tbCiudadanoIntencion\" cin " +
-                        " inner join \"ctCargo\" carg on carg.id = cin.\"idCargo\"" +
-                        " left join \"ctCandidatos\" cand on cand.\"idCandidato\" = cin.\"idCandidato\" " +
-                        " where \"idCiudadano\" in (" + ciudadanosArray + ")");
-                List<IntencionCiudadano> intencionCiudadanoList = IntencionCiudadano.resulsetToIntencionCiudadano(statement.executeQuery());
-                if (!intencionCiudadanoService.addAll(intencionCiudadanoList)) {
+                statement = conn.prepareStatement("select cin.id, cin.\"idciudadano\", cin.\"idcargo\", cin.\"intencionvoto\", cin.\"idcandidato\",cin.promovido, carg.descripcion \"nombrecargo\",  cand.nombre \"nombrecandidato\" " +
+                        " from  \"tbciudadanointencion\" cin " +
+                        " inner join \"ctcargo\" carg on carg.id = cin.\"idcargo\"" +
+                        " left join \"ctcandidatos\" cand on cand.\"idcandidato\" = cin.\"idcandidato\" " +
+                        " where \"idciudadano\" in (" + ciudadanosArray + ")");
+                List<CiudadanoIntencion> ciudadanoIntencionList = CiudadanoIntencion.resulsetToIntencionCiudadano(statement.executeQuery());
+                if (!intencionCiudadanoService.addAll(ciudadanoIntencionList)) {
                     lastError = "No se pudo agregar la intencion a base de datos, revise con el administrador";
                     return null;
                 }
@@ -453,7 +460,7 @@ public class QueryRequest extends DBPostgresqlConnection {
             return -1;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"Ciudadano\" where \"viviendaId\" = ?");
+            PreparedStatement statement = conn.prepareStatement("select * from \"ciudadano\" where \"viviendaid\" = ?");
             statement.setInt(1, idVivienda);
             ResultSet resultSet = statement.executeQuery();
             List<Ciudadano> ciudadanoList = Ciudadano.resulsetToCiudadano(resultSet);
@@ -511,14 +518,14 @@ public class QueryRequest extends DBPostgresqlConnection {
         return true;
     }
 
-    public Distrito getDistrito(int idEstado, int zona) {
+    public Distrito getDistrito(int idEstado, int distrito) {
         if (isNotConnected()) {
             lastError = ERR_CONN;
             return null;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("select * from \"ctDistrito\" where numero = ? and idEstado = ?");
-            statement.setInt(1, zona);
+            PreparedStatement statement = conn.prepareStatement("select * from \"ctdistrito\" where numero = ? and idEstado = ?");
+            statement.setInt(1, distrito);
             statement.setInt(2, idEstado);
             ResultSet resultSet = statement.executeQuery();
             List<Distrito> ciudadanoList = Distrito.resulsetToDistrito(resultSet);
@@ -527,7 +534,7 @@ public class QueryRequest extends DBPostgresqlConnection {
                 return null;
             }
             if (ciudadanoList.isEmpty()) {
-                lastError = "No existe una zona/distrito registrado con este número en este municipio";
+                lastError = "No existe una distrito registrado con este número en este municipio";
                 return null;
             }
             return ciudadanoList.get(0);
@@ -537,7 +544,7 @@ public class QueryRequest extends DBPostgresqlConnection {
         }
     }
 
-    public boolean getCandidatosByEstado(CatalogosServiceImpl catalogosService, int idEstado, int idMunicipio, int idDistrito, List<Integer> list) {
+    public boolean getCandidatosByEstado(CatalogosServiceImpl catalogosService, int idEstado, int idMunicipio, int idDistrito, List<Integer> cargosList) {
         if (isNotConnected()) {
             lastError = ERR_CONN;
             return false;
@@ -549,7 +556,7 @@ public class QueryRequest extends DBPostgresqlConnection {
                 return false;
             }
 
-            String query = getCandidatosQuery(list, year, idEstado, idMunicipio, idDistrito);
+            String query = getCandidatosQuery(cargosList, year, idEstado, idMunicipio, idDistrito);
             PreparedStatement statement = conn.prepareStatement(query);
             ResultSet resCandidatos = statement.executeQuery();
             List<Candidato> candidatoList = Candidato.resulsetToCandidato(resCandidatos);
@@ -571,7 +578,7 @@ public class QueryRequest extends DBPostgresqlConnection {
     public List<Municipio> getMunicipios(int idEstado) {
         PreparedStatement statement;
         try {
-            statement = conn.prepareStatement("select * from \"ctMunicipio\" where \"idEstado\" = ?");
+            statement = conn.prepareStatement("select * from \"ctmunicipio\" where \"idestado\" = ?");
             statement.setInt(1, idEstado);
             ResultSet resultSet = statement.executeQuery();
             List<Municipio> municipioList = Municipio.resulsetToMunicipio(resultSet);
@@ -598,14 +605,14 @@ public class QueryRequest extends DBPostgresqlConnection {
                 return false;
             }
             idPaso = 2;
-            // obten el id de distrito de ctDistrito
+            // obten el id de distrito de ctdistrito
             DistritoServiceImpl distrito = catalogosService.getDistritoService();
-            if (!distrito.add(getDistrito(user.getEstadoId(), user.getZona()))) {
+            if (!distrito.add(getDistrito(user.getEstadoId(), user.getIdDistrito()))) {
                 lastError = distrito.getLastError();
                 return false;
             }
             idPaso = 3;
-            // obten los candidatos a los que representara el usuario de tbUsuarioCandidatos
+            // obten los candidatos a los que representara el usuario de tbusuariocandidatos
             UsuarioCandidatosServiceImpl usuarioCandidatosService = new UsuarioCandidatosServiceImpl(context);
             if (!usuarioCandidatosService.addAll(getUsuarioCandidatos(user.getId()))) {
                 lastError = usuarioCandidatosService.getLastError();
@@ -622,21 +629,21 @@ public class QueryRequest extends DBPostgresqlConnection {
         return false;
     }
 
-    public int createRegistroCiudadano(Ciudadano ciudadano, List<IntencionCiudadano> intencionCiudadanoList, CiudadanoServiceImpl ciudadanoService, IntencionCiudadanoServiceImpl intencionCiudadanoService) {
+    public int createRegistroCiudadano(Ciudadano ciudadano, List<CiudadanoIntencion> ciudadanoIntencionList, CiudadanoServiceImpl ciudadanoService, IntencionCiudadanoServiceImpl intencionCiudadanoService) {
         if (isNotConnected()) {
             lastError = ERR_CONN;
             return 0;
         }
         int paso = 1;
         try {
-            PreparedStatement statement = conn.prepareStatement("INSERT INTO public.\"Ciudadano\" " +
+            PreparedStatement statement = conn.prepareStatement("INSERT INTO public.\"ciudadano\" " +
                     " (nombre, apellido, sexo, edad, telefono, correoelectronico, ine, " +
-                    " intenciondevoto, latitude, longitude, notas, \"externalId\", \"viviendaId\", fecha) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);", Statement.RETURN_GENERATED_KEYS);
+                    " intenciondevoto, latitude, longitude, notas, externalid, viviendaid, fecha) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?); ", Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, ciudadano.getNombre());
             statement.setString(2, ciudadano.getApellido());
             statement.setString(3, ciudadano.getSexo());
-            statement.setString(4, ciudadano.getEdad());
+            statement.setInt(4, ciudadano.getEdad());
             statement.setString(5, ciudadano.getTelefono());
             statement.setString(6, ciudadano.getCorreoelectronico());
             statement.setString(7, ciudadano.getIne());
@@ -659,11 +666,11 @@ public class QueryRequest extends DBPostgresqlConnection {
                 ciudadano.setId(idCiudadano);
             }
             // inserta el ciudadano intencion
-            StringBuilder resultSet = new StringBuilder("INSERT INTO public.\"tbCiudadanoIntencion\" (\"idCiudadano\", \"idCargo\", \"intencionVoto\", \"idCandidato\",\"promovido\") VALUES");
-            String[] separadorValues = new String[intencionCiudadanoList.size()];
+            StringBuilder resultSet = new StringBuilder("INSERT INTO public.\"tbciudadanointencion\" (\"idciudadano\", \"idcargo\", \"intencionvoto\", \"idcandidato\",\"promovido\") VALUES");
+            String[] separadorValues = new String[ciudadanoIntencionList.size()];
             boolean includeComma = false;
-            for (int i = 0; i < intencionCiudadanoList.size(); i++) {
-                IntencionCiudadano intencion = intencionCiudadanoList.get(i);
+            for (int i = 0; i < ciudadanoIntencionList.size(); i++) {
+                CiudadanoIntencion intencion = ciudadanoIntencionList.get(i);
                 if (includeComma) {
                     resultSet.append(", ");
                 } else {
@@ -683,10 +690,10 @@ public class QueryRequest extends DBPostgresqlConnection {
             }
             paso = 3;
             ResultSet resultSet1s = statement.getGeneratedKeys();
-            for (int i = 0; i < intencionCiudadanoList.size(); i++) {
+            for (int i = 0; i < ciudadanoIntencionList.size(); i++) {
                 if (resultSet1s.next()) {
                     int intencionId = resultSet1s.getInt(1);
-                    intencionCiudadanoList.get(i).setId(intencionId);
+                    ciudadanoIntencionList.get(i).setId(intencionId);
                 } else {
                     break;
                 }
@@ -696,7 +703,7 @@ public class QueryRequest extends DBPostgresqlConnection {
                 return paso;
             }
             paso = 4;
-            if (!intencionCiudadanoService.addAll(intencionCiudadanoList, false)) {
+            if (!intencionCiudadanoService.addAll(ciudadanoIntencionList, false)) {
                 lastError = "No se pudo insertar la intencion del ciudadano a la base de datos local, e: " + intencionCiudadanoService.getLastError();
                 return paso;
             }
@@ -713,8 +720,8 @@ public class QueryRequest extends DBPostgresqlConnection {
             return false;
         }
         try {
-            PreparedStatement statement = conn.prepareStatement("update \"tbCiudadanoIntencion\" set \"intencionVoto\" = 'Si', \"idCandidato\" = ?, promovido = ?" +
-                    "where \"idCiudadano\" = ? and \"idCargo\" = ?");
+            PreparedStatement statement = conn.prepareStatement("update \"tbciudadanointencion\" set \"intencionvoto\" = 'Si', \"idcandidato\" = ?, promovido = ? " +
+                    "where \"idciudadano\" = ? and \"idcargo\" = ?");
             statement.setInt(1, idCandidato);
             statement.setString(2, promovido ? "Si": "No");
             statement.setInt(3, idCiudadano);

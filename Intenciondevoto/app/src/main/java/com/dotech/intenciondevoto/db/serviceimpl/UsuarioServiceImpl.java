@@ -24,7 +24,7 @@ public class UsuarioServiceImpl extends DBServiceImpl<Usuario> implements IUsuar
             usuarioDao.deleteAll();
             added = usuarioDao.insertOrUpdate(usuario);
         } catch (SQLException throwables) {
-            this.lasterror = throwables.getMessage();
+            this.lasterror = throwables.getMessage() + " : " + usuario.toString();
             Log.d(TAG, "addUser: " + throwables);
             added = false;
         }

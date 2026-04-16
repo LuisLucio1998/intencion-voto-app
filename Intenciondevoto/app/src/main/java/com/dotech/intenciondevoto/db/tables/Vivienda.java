@@ -22,9 +22,9 @@ public class Vivienda {
     @DatabaseField()
     private String codigopostal;
     @DatabaseField()
-    private int externalId;
+    private int externalid;
     @DatabaseField()
-    private int usuarioId;
+    private int usuarioid;
     @DatabaseField()
     private String estado;
     @DatabaseField()
@@ -75,19 +75,19 @@ public class Vivienda {
     }
 
     public int getExternalId() {
-        return externalId;
+        return externalid;
     }
 
     public void setExternalId(int externalId) {
-        this.externalId = externalId;
+        this.externalid = externalId;
     }
 
     public int getUsuarioId() {
-        return usuarioId;
+        return usuarioid;
     }
 
     public void setUsuarioId(int usuarioId) {
-        this.usuarioId = usuarioId;
+        this.usuarioid = usuarioId;
     }
 
     public String getEstado() {

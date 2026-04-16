@@ -15,22 +15,22 @@ import java.util.List;
 public class Candidato {
     public static final String TAG = Candidato.class.getName();
     @DatabaseField(id = true)
-    private int idCandidato;
+    private int idcandidato;
     @DatabaseField()
     private int year;
     @DatabaseField()
     private String nombre;
     @DatabaseField()
-    private int idPartido;
+    private int idpartido;
     @DatabaseField()
-    private int idMunicipio;
+    private int idmunicipio;
     @DatabaseField()
-    private int idEstado;
+    private int idestado;
     @DatabaseField()
-    private int idCargo;
+    private int idcargo;
 
     public int getIdCandidato() {
-        return idCandidato;
+        return idcandidato;
     }
 
     public int getYear() {
@@ -42,19 +42,19 @@ public class Candidato {
     }
 
     public int getIdPartido() {
-        return idPartido;
+        return idpartido;
     }
 
     public int getIdMunicipio() {
-        return idMunicipio;
+        return idmunicipio;
     }
 
     public int getIdEstado() {
-        return idEstado;
+        return idestado;
     }
 
     public int getIdCargo() {
-        return idCargo;
+        return idcargo;
     }
 
     public static List<Candidato> resulsetToCandidato(ResultSet resultSet) {

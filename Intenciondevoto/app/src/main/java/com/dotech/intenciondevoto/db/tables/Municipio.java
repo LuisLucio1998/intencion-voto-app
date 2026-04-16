@@ -17,7 +17,7 @@ public class Municipio {
     @DatabaseField(id = true)
     private int id;
     @DatabaseField()
-    private int idEstado;
+    private int idestado;
     @DatabaseField()
     private String nombre;
 
@@ -44,7 +44,7 @@ public class Municipio {
     }
 
     public int getIdEstado() {
-        return idEstado;
+        return idestado;
     }
 
     public String getNombre() {

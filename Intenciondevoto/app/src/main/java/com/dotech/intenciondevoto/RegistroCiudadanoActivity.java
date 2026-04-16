@@ -25,9 +25,8 @@ import com.dotech.intenciondevoto.db.serviceimpl.IntencionCiudadanoServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.UsuarioCandidatosServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.ViviendaServiceImpl;
 import com.dotech.intenciondevoto.db.tables.Candidato;
-import com.dotech.intenciondevoto.db.tables.Cargo;
 import com.dotech.intenciondevoto.db.tables.Ciudadano;
-import com.dotech.intenciondevoto.db.tables.IntencionCiudadano;
+import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
 import com.dotech.intenciondevoto.db.tables.SegmentoCategorias;
 import com.dotech.intenciondevoto.db.tables.UsuarioCandidatos;
 import com.dotech.intenciondevoto.network.QueryRequest;
@@ -37,10 +36,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -140,7 +139,7 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
         }
         ciudadano.setSexo(hashmap.get("genero"));
         ciudadano.setIne(hashmap.get("ine"));
-        ciudadano.setEdad(hashmap.get("edad"));
+        ciudadano.setEdad(Integer.parseInt(Objects.requireNonNull(hashmap.get("edad"))));
         ciudadano.setIntenciondevoto("N/A"); // le ponemos n/a porque ya no se utiliza
         ciudadano.setNombre(hashmap.get("nombre"));
         ciudadano.setApellido(hashmap.get("apellido"));
@@ -150,10 +149,10 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
         ciudadano.setLongitude(longitude);
         ciudadano.setNotas(hashmap.get("notas"));
         ciudadano.setViviendaId(idVivienda);
-        List<IntencionCiudadano> intencionCiudadanoList = new ArrayList<>();
+        List<CiudadanoIntencion> ciudadanoIntencionList = new ArrayList<>();
         for (UsuarioCandidatos usrCand : listUsuarioCandidatos) {
             int idCargo = usrCand.getIdcargo();
-            IntencionCiudadano intencion = new IntencionCiudadano();
+            CiudadanoIntencion intencion = new CiudadanoIntencion();
             intencion.setIdCargo(idCargo);
             String text = hashmap.get("intencion_spinner_" + idCargo);
             if (text == null) {
@@ -175,10 +174,10 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
             } else {
                 intencion.setPromovido("No");
             }
-            intencionCiudadanoList.add(intencion);
+            ciudadanoIntencionList.add(intencion);
         }
         MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(this, "Aviso", "¿Desea confirmar este ciudadano?");
-        builder.setPositiveButton(R.string.si, (dialogInterface, i) -> handleRequest(ciudadano, intencionCiudadanoList))
+        builder.setPositiveButton(R.string.si, (dialogInterface, i) -> handleRequest(ciudadano, ciudadanoIntencionList))
                 .setNegativeButton(R.string.no, (dialogInterface, i) -> {
                 }).show();
     }
@@ -233,13 +232,13 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
     }
 
 
-    private void handleRequest(Ciudadano ciudadano, List<IntencionCiudadano> intencionCiudadanoList) {
+    private void handleRequest(Ciudadano ciudadano, List<CiudadanoIntencion> ciudadanoIntencionList) {
         showDialog();
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
             QueryRequest request = new QueryRequest();
-            int resp = request.createRegistroCiudadano(ciudadano, intencionCiudadanoList, ciudadanoService, intencionCiudadanoService);
+            int resp = request.createRegistroCiudadano(ciudadano, ciudadanoIntencionList, ciudadanoService, intencionCiudadanoService);
             request.cerrarConexion();
             if (resp == -1) {
                 handler.post(() -> {
@@ -281,7 +280,7 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
         } else {
             compontentResourceList.add(new CompontentResource<>("Genero", 1, InputType.TYPE_CLASS_TEXT, "genero", false, ciudadano != null ? ciudadano.getSexo() : ""));
         }
-        compontentResourceList.add(new CompontentResource<>("Edad", 3, InputType.TYPE_CLASS_NUMBER, "edad", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getEdad() : ""));
+        compontentResourceList.add(new CompontentResource<>("Edad", 3, InputType.TYPE_CLASS_NUMBER, "edad", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getEdad() + "" : ""));
         compontentResourceList.add(new CompontentResource<>("Teléfono", 10, InputType.TYPE_CLASS_NUMBER, "telefono", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getTelefono() : "")); // false
         compontentResourceList.add(new CompontentResource<>("Correo electrónico", 150, InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, "email", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getCorreoelectronico() : "")); // false
         compontentResourceList.add(new CompontentResource<>("INE", 30, InputType.TYPE_CLASS_NUMBER, "ine", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getIne() : "")); // false
@@ -310,8 +309,8 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
                 compontentResourceList.add(checkPromovido);
             }
         } else { // si estan deshabilitados entonces vamos a poner los que estan en si como bloqueados y los que son diferentes de si con su estatus actual
-            List<IntencionCiudadano> listCiudadanos = intencionCiudadanoService.getIntencionCiudanoByIdCiudadano(idCiudadano);
-            for (IntencionCiudadano intencion : listCiudadanos) {
+            List<CiudadanoIntencion> listCiudadanos = intencionCiudadanoService.getIntencionCiudanoByIdCiudadano(idCiudadano);
+            for (CiudadanoIntencion intencion : listCiudadanos) {
                 String tagInt = "intencion_spinner_" + intencion.getIdCargo();
                 compontentResourceList.add(new CompontentResource<>("( " + intencion.getNombreCargo() + " )"));
                 // si votan por tu candidato

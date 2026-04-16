@@ -8,31 +8,30 @@ import com.j256.ormlite.table.DatabaseTable;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 @DatabaseTable(tableName = "tbCiudadanoIntencion")
 
-public class IntencionCiudadano {
-    public static final String TAG = IntencionCiudadano.class.getName();
+public class CiudadanoIntencion {
+    public static final String TAG = CiudadanoIntencion.class.getName();
     @DatabaseField(id = true)
     private int id;
     @DatabaseField()
-    private int idCiudadano;
+    private int idciudadano;
 
     @DatabaseField()
-    private int idCargo;
+    private int idcargo;
     @DatabaseField()
-    private String intencionVoto;
+    private String intencionvoto;
     @DatabaseField()
-    private int idCandidato;
+    private int idcandidato;
 
     // no existen en la tabla de base de datos pero se agregaron para no tener que hacer join a cada rato por el nombre y cargo
     @DatabaseField()
-    private String nombreCargo;
+    private String nombrecargo;
 
     @DatabaseField()
-    private String nombreCandidato;
+    private String nombrecandidato;
     @DatabaseField()
     private String promovido;
 
@@ -45,51 +44,51 @@ public class IntencionCiudadano {
     }
 
     public int getIdCiudadano() {
-        return idCiudadano;
+        return idciudadano;
     }
 
     public void setIdCiudadano(int idCiudadano) {
-        this.idCiudadano = idCiudadano;
+        this.idciudadano = idCiudadano;
     }
 
     public int getIdCargo() {
-        return idCargo;
+        return idcargo;
     }
 
     public void setIdCargo(int idCargo) {
-        this.idCargo = idCargo;
+        this.idcargo = idCargo;
     }
 
     public String getIntencionVoto() {
-        return intencionVoto;
+        return intencionvoto;
     }
 
     public void setIntencionVoto(String intencionVoto) {
-        this.intencionVoto = intencionVoto;
+        this.intencionvoto = intencionVoto;
     }
 
     public int getIdCandidato() {
-        return idCandidato;
+        return idcandidato;
     }
 
     public void setIdCandidato(int idCandidato) {
-        this.idCandidato = idCandidato;
+        this.idcandidato = idCandidato;
     }
 
     public String getNombreCargo() {
-        return nombreCargo;
+        return nombrecargo;
     }
 
     public String getNombreCandidato() {
-        return nombreCandidato;
+        return nombrecandidato;
     }
 
-    public void setNombreCargo(String nombreCargo) {
-        this.nombreCargo = nombreCargo;
+    public void setNombreCargo(String nombrecargo) {
+        this.nombrecargo = nombrecargo;
     }
 
-    public void setNombreCandidato(String nombreCandidato) {
-        this.nombreCandidato = nombreCandidato;
+    public void setNombreCandidato(String nombrecandidato) {
+        this.nombrecandidato = nombrecandidato;
     }
 
     public String getPromovido() {
@@ -100,9 +99,9 @@ public class IntencionCiudadano {
         this.promovido = promovido;
     }
 
-    public static List<IntencionCiudadano> resulsetToIntencionCiudadano(ResultSet resultSet) {
-        ResulSetMapping<IntencionCiudadano> mapping = new ResulSetMapping<>();
-        IntencionCiudadano intencionCiudadano = new IntencionCiudadano();
+    public static List<CiudadanoIntencion> resulsetToIntencionCiudadano(ResultSet resultSet) {
+        ResulSetMapping<CiudadanoIntencion> mapping = new ResulSetMapping<>();
+        CiudadanoIntencion ciudadanoIntencion = new CiudadanoIntencion();
         try {
             if(!resultSet.isBeforeFirst()) {
                 return new ArrayList<>();
@@ -111,10 +110,10 @@ public class IntencionCiudadano {
             Log.d(TAG, "resulsetToIntencionCiudadano: ",e);
             return null;
         }
-        List<IntencionCiudadano> intencionCiudadanoList = mapping.resulsetConvert(intencionCiudadano,resultSet);
-        if(intencionCiudadanoList == null || intencionCiudadanoList.isEmpty()) {
+        List<CiudadanoIntencion> ciudadanoIntencionList = mapping.resulsetConvert(ciudadanoIntencion,resultSet);
+        if(ciudadanoIntencionList == null || ciudadanoIntencionList.isEmpty()) {
             return null;
         }
-        return intencionCiudadanoList;
+        return ciudadanoIntencionList;
     }
 }

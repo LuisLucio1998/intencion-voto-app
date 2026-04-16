@@ -25,7 +25,7 @@ public class Ciudadano implements Serializable {
     @DatabaseField()
     private String sexo;
     @DatabaseField()
-    private String edad;
+    private int edad;
     @DatabaseField()
     private String telefono;
     @DatabaseField()
@@ -42,9 +42,9 @@ public class Ciudadano implements Serializable {
     @DatabaseField()
     private String notas;
     @DatabaseField()
-    private int externalId;
+    private int externalid;
     @DatabaseField()
-    private int viviendaId;
+    private int viviendaid;
     @DatabaseField()
     private Date fecha;
 
@@ -80,11 +80,11 @@ public class Ciudadano implements Serializable {
         this.sexo = sexo;
     }
 
-    public String getEdad() {
+    public int getEdad() {
         return edad;
     }
 
-    public void setEdad(String edad) {
+    public void setEdad(int edad) {
         this.edad = edad;
     }
 
@@ -145,19 +145,19 @@ public class Ciudadano implements Serializable {
     }
 
     public int getExternalId() {
-        return externalId;
+        return externalid;
     }
 
     public void setExternalId(int externalId) {
-        this.externalId = externalId;
+        this.externalid = externalId;
     }
 
     public int getViviendaId() {
-        return viviendaId;
+        return viviendaid;
     }
 
     public void setViviendaId(int viviendaId) {
-        this.viviendaId = viviendaId;
+        this.viviendaid = viviendaId;
     }
 
     public Date getFecha() {

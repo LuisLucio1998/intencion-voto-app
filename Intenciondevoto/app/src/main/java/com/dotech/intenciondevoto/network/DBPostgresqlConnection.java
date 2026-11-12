@@ -14,8 +14,8 @@ import java.util.Properties;
 public class DBPostgresqlConnection {
 
     Connection conexion = null;
-    private static final String url = "tramway.proxy.rlwy.net";
-    private static final String port = "31438";
+    private static final String url = "kodama.proxy.rlwy.net";
+    private static final String port = "28068";
     private static final String database = "railway";
 
     //Creamos nuestra funcion para Conectarnos a Postgresql
@@ -26,7 +26,7 @@ public class DBPostgresqlConnection {
             Class.forName("org.postgresql.Driver");
             Properties props = new Properties();
             props.setProperty("user", "postgres");
-            props.setProperty("password", "YjzNRdfNigkfmmGwSuVgGLIPnzZioOuf");
+            props.setProperty("password", "GmkUxkTzfQQuPJjMJAUoEGgIxAfxWwbQ");
             props.setProperty("tcpKeepAlive", "true");
             conexion = DriverManager.getConnection("jdbc:postgresql://" + url + ":" + port + "/" + database, props);
             conexion.setAutoCommit(true);

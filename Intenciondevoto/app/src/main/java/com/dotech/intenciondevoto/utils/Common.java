@@ -146,7 +146,7 @@ public class Common {
     }
 
     /**
-     * agrega la ultima sincronizacion, esta se hara aprox cada 4 dias
+     * agrega la ultima sincronizacion, esta se hara aprox cada 6 horas
      *
      * @param context context
      */
@@ -167,7 +167,7 @@ public class Common {
         return System.currentTimeMillis() > getLastSincronizacionCatalogos(context);
     }
 
-    public static boolean isAppEnabled(String parametro) {
+    public static String isAppEnabled(String parametro) {
         String pattern = "dd/MM/yyyy";
         DateFormat format = new SimpleDateFormat(pattern, Locale.getDefault());
         Date date;
@@ -175,12 +175,16 @@ public class Common {
             date = format.parse(parametro);
         } catch (ParseException e) {
             Log.d("Common", "isAppEnabled: err " + e.getMessage());
-            return false;
+            return "err: " +e.getMessage();
         }
         if (date == null) {
-            return false;
+            return "fecha obtenida en null";
         }
-        return date.after(new Date(System.currentTimeMillis()));
+        if(date.after(new Date(System.currentTimeMillis()))) {
+            return null;
+        } else {
+            return "La app ya no se puede usar";
+        }
     }
 
     public static void deleteAllCredentials(Context context) {

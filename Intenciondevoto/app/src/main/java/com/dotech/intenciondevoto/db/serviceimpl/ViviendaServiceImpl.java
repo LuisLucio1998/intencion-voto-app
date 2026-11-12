@@ -41,7 +41,7 @@ public class ViviendaServiceImpl extends DBServiceImpl<Vivienda> implements IViv
         try {
             UpdateBuilder<Vivienda, Object> updateBuilder = viviendaDao.getDao().updateBuilder();
             updateBuilder.where().eq("id", idVivienda);
-            updateBuilder.updateColumnValue("ciudadanosSincronizados", true);
+            updateBuilder.updateColumnValue("sincronizado", true);
             updateBuilder.update();
             return true;
         } catch (SQLException e) {

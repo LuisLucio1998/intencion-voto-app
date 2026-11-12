@@ -12,8 +12,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 class DBServiceImpl<T> {
-    public static final String DATABASE_NAME = "intencion_voto.sqlite";
-    public static final int DB_VERSION = 4;
+    public static final String DATABASE_NAME = "intencion_voto_new.sqlite";
+    public static final int DB_VERSION = 8;
     protected final DbHelper<T> dbHelper;
     protected final DaoImpl<T> daoImpl;
     protected String lasterror;

@@ -140,7 +140,6 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
         ciudadano.setSexo(hashmap.get("genero"));
         ciudadano.setIne(hashmap.get("ine"));
         ciudadano.setEdad(Integer.parseInt(Objects.requireNonNull(hashmap.get("edad"))));
-        ciudadano.setIntenciondevoto("N/A"); // le ponemos n/a porque ya no se utiliza
         ciudadano.setNombre(hashmap.get("nombre"));
         ciudadano.setApellido(hashmap.get("apellido"));
         ciudadano.setExternalId(1); // le pongo 1 porque no se para que sirve
@@ -290,8 +289,7 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
             for (UsuarioCandidatos userCand : listUsuarioCandidatos) {
                 // intencion de voto
                 int idCargo = userCand.getIdcargo();
-                compontentResourceList.add(new CompontentResource<>("( " + userCand.getNombreCargo() + " )"));
-                compontentResourceList.add(new CompontentResource<>("Intencion voto (" + userCand.getNombreCandidato() + ")"));
+                compontentResourceList.add(new CompontentResource<>(userCand.getNombreCargo() + ": " + userCand.getNombreCandidato()));
                 compontentResourceList.add(new CompontentResource<String>("Intencion voto (" + userCand.getNombreCandidato() + ")", strIntencion,
                         "intencion_spinner_" + idCargo, (s, i) -> onSelectItem(s, idCargo)));
                 CompontentResource<?> candLabel = new CompontentResource<>("Especifique otro " + userCand.getNombreCargo(), "candLabel_" + idCargo);

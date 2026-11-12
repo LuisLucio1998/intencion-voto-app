@@ -29,6 +29,9 @@ public class Candidato {
     @DatabaseField()
     private int idcargo;
 
+    @DatabaseField()
+    private int distrito;
+
     public int getIdCandidato() {
         return idcandidato;
     }
@@ -57,19 +60,23 @@ public class Candidato {
         return idcargo;
     }
 
+    public int getDistrito() {
+        return distrito;
+    }
+
     public static List<Candidato> resulsetToCandidato(ResultSet resultSet) {
         ResulSetMapping<Candidato> mapping = new ResulSetMapping<>();
         Candidato candidato = new Candidato();
         try {
-            if(!resultSet.isBeforeFirst()) {
+            if (!resultSet.isBeforeFirst()) {
                 return new ArrayList<>();
             }
         } catch (SQLException e) {
-            Log.d(TAG, "resulsetToCandidato: ",e);
+            Log.d(TAG, "resulsetToCandidato: ", e);
             return null;
         }
-        List<Candidato> candidatoList = mapping.resulsetConvert(candidato,resultSet);
-        if(candidatoList == null || candidatoList.isEmpty()) {
+        List<Candidato> candidatoList = mapping.resulsetConvert(candidato, resultSet);
+        if (candidatoList == null || candidatoList.isEmpty()) {
             return null;
         }
         return candidatoList;

@@ -20,7 +20,7 @@ public class IntencionCiudadanoServiceImpl extends DBServiceImpl<CiudadanoIntenc
         try {
             QueryBuilder<CiudadanoIntencion, ?> qb = daoImpl.getDao().queryBuilder();
             Where<CiudadanoIntencion, ?> where = qb.where();
-            where.eq("idCiudadano", idCiudadano);
+            where.eq("idciudadano", idCiudadano);
             return qb.query();
         } catch (SQLException e) {
             Log.d(TAG, "getIntencionCiudanoByIdCiudadano: ", e);
@@ -33,9 +33,9 @@ public class IntencionCiudadanoServiceImpl extends DBServiceImpl<CiudadanoIntenc
         try {
             for (RegistroCiudadanoActivity.CandidatosObject candidato : candidatos) {
                 UpdateBuilder<CiudadanoIntencion, Object> updateBuilder = daoImpl.getDao().updateBuilder();
-                updateBuilder.where().eq("idCiudadano", idCiudadano)
-                        .and().eq("idCargo", candidato.getIdCargo());
-                updateBuilder.updateColumnValue("intencionVoto", "Si");
+                updateBuilder.where().eq("idciudadano", idCiudadano)
+                        .and().eq("idcargo", candidato.getIdCargo());
+                updateBuilder.updateColumnValue("intencionvoto", "Si");
                 updateBuilder.updateColumnValue("promovido", candidato.isPromovido() ? "Si" : "No");
                 updateBuilder.updateColumnValue("nombrecandidato", candidato.getNombre());
                 updateBuilder.update();

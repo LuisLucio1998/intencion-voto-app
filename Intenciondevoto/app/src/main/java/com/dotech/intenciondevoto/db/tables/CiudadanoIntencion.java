@@ -25,6 +25,8 @@ public class CiudadanoIntencion {
     private String intencionvoto;
     @DatabaseField()
     private int idcandidato;
+    @DatabaseField()
+    private String promovido;
 
     // no existen en la tabla de base de datos pero se agregaron para no tener que hacer join a cada rato por el nombre y cargo
     @DatabaseField()
@@ -32,8 +34,6 @@ public class CiudadanoIntencion {
 
     @DatabaseField()
     private String nombrecandidato;
-    @DatabaseField()
-    private String promovido;
 
     public int getId() {
         return id;

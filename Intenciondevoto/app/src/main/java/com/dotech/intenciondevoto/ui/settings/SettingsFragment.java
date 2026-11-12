@@ -1,34 +1,24 @@
 package com.dotech.intenciondevoto.ui.settings;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
+
 import android.content.Intent;
 import android.os.Bundle;
+import android.transition.Visibility;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
-import com.dotech.intenciondevoto.LoginActivity;
+import com.dotech.intenciondevoto.AddCandidatosActivity;
 import com.dotech.intenciondevoto.MainActivity;
 import com.dotech.intenciondevoto.R;
 import com.dotech.intenciondevoto.databinding.FragmentSettingsBinding;
-import com.dotech.intenciondevoto.db.serviceimpl.CandidatoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.CargoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.CatalogosServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.CiudadanoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.DistritoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.EstadoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.IntencionCiudadanoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.MunicipioServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.ParametrosServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.PartidoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.SegmentoServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.UsuarioCandidatosServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.UsuarioServiceImpl;
-import com.dotech.intenciondevoto.db.serviceimpl.ViviendaServiceImpl;
+import com.dotech.intenciondevoto.db.tables.Usuario;
 import com.dotech.intenciondevoto.utils.Common;
 import com.dotech.intenciondevoto.utils.GlobalVariables;
 import com.google.android.material.button.MaterialButton;
@@ -37,16 +27,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class SettingsFragment extends Fragment {
 
     private FragmentSettingsBinding binding;
+    private Button btnAddCandidatos;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        SettingsViewModel settingsViewModel =
-                new ViewModelProvider(this).get(SettingsViewModel.class);
-
         binding = FragmentSettingsBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        final TextView textView = binding.textDashboard;
         final MaterialButton btnLogout = binding.btnLogout;
         btnLogout.setOnClickListener(view -> {
             MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(requireContext(), "Aviso", "¿Estás seguro de salir de la aplicación?");
@@ -59,7 +46,15 @@ public class SettingsFragment extends Fragment {
                 startActivity(intent);
             }).setNegativeButton(getString(R.string.no), (dialogInterface, i) -> {}).show();
         });
-        settingsViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
+        btnAddCandidatos = binding.btnAddCandidatos;
+        Usuario usuario = GlobalVariables.getUsuario();
+        btnAddCandidatos.setVisibility(usuario.getIsadmin() ? VISIBLE : GONE);
+        btnAddCandidatos.setOnClickListener(v -> {
+            if(usuario.getIsadmin()) {
+                Intent intent = new Intent(requireActivity(), AddCandidatosActivity.class);
+                startActivity(intent);
+            }
+        });
         return root;
     }
 

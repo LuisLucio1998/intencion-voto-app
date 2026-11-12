@@ -19,6 +19,9 @@ public class Estado {
     @DatabaseField()
     private String nombre;
 
+    @DatabaseField()
+    private String clave;
+
     public int getId() {
         return id;
     }
@@ -27,6 +30,9 @@ public class Estado {
         return nombre;
     }
 
+    public String getClave() {
+        return clave;
+    }
     public static List<Estado> resulsetToEstado(ResultSet resultSet) {
         ResulSetMapping<Estado> mapping = new ResulSetMapping<>();
         Estado estado = new Estado();

@@ -14,14 +14,14 @@ import java.util.List;
 
 public class CandidatoServiceImpl extends DBServiceImpl<Candidato> {
     public CandidatoServiceImpl(Context context) {
-        super(context, Candidato.class, "idCandidato");
+        super(context, Candidato.class, "idcandidato");
     }
 
     public List<Candidato> getCandidatosByIdCargo(int idCargo) {
         try {
             QueryBuilder<Candidato, ?> qb = daoImpl.getDao().queryBuilder();
             Where<Candidato, ?> where = qb.where();
-            where.eq("idCargo", idCargo);
+            where.eq("idcargo", idCargo);
             return qb.query();
         } catch (SQLException e) {
             Log.d(TAG, "getCandidatosByIdCargo: ", e);
@@ -34,8 +34,8 @@ public class CandidatoServiceImpl extends DBServiceImpl<Candidato> {
         try {
             QueryBuilder<Candidato, ?> qb = daoImpl.getDao().queryBuilder();
             Where<Candidato, ?> where = qb.where();
-            where.eq("idCargo", idCargo);
-            where.and().not().eq("idCandidato", idCandidatoPrincipal);
+            where.eq("idcargo", idCargo);
+            where.and().not().eq("idcandidato", idCandidatoPrincipal);
             return qb.query();
         } catch (SQLException e) {
             Log.d(TAG, "getCandidatosByIdCargo: ", e);

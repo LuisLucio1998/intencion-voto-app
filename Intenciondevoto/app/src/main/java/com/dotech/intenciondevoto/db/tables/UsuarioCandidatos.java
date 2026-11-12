@@ -21,15 +21,15 @@ public class UsuarioCandidatos {
     @DatabaseField()
     private int candidatoid;
 
-    @DatabaseField()
-    private int idcargo;
-
     // no existen en la tabla de base de datos pero se agregaron para no tener que hacer join a cada rato por el nombre y cargo
     @DatabaseField()
     private String nombrecargo;
 
     @DatabaseField()
     private String nombrecandidato;
+
+    @DatabaseField()
+    private int idcargo;
 
     public int getId() {
         return id;

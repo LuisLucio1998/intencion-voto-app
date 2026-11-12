@@ -6,7 +6,6 @@ import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
 import java.io.Serializable;
-import java.lang.reflect.Field;
 import java.sql.ResultSet;
 import java.util.List;
 
@@ -27,8 +26,6 @@ public class Usuario implements Serializable {
     private String correo;
 
     @DatabaseField()
-    private String contrasena;
-    @DatabaseField()
     private String nombre;
     @DatabaseField()
     private String apellido;
@@ -39,11 +36,15 @@ public class Usuario implements Serializable {
     @DatabaseField()
     private String coordinadorapellido;
     @DatabaseField()
-    private int iddistrito;
+    private int distrito;
     @DatabaseField()
     private int estadoid;
     @DatabaseField()
     private int municipioid;
+
+    @DatabaseField(canBeNull = false)
+    private boolean isadmin;
+
     public int getId() {
         return id;
     }
@@ -52,9 +53,6 @@ public class Usuario implements Serializable {
         return correo;
     }
 
-    public String getContrasena() {
-        return contrasena;
-    }
 
     public String getNombre() {
         return nombre;
@@ -76,8 +74,8 @@ public class Usuario implements Serializable {
         return coordinadorapellido;
     }
 
-    public int getIdDistrito() {
-        return iddistrito;
+    public int getDistrito() {
+        return distrito;
     }
 
 
@@ -99,9 +97,6 @@ public class Usuario implements Serializable {
         this.correo = correo;
     }
 
-    public void setContrasena(String contrasena) {
-        this.contrasena = contrasena;
-    }
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
@@ -123,8 +118,8 @@ public class Usuario implements Serializable {
         this.coordinadorapellido = coordinadorapellido;
     }
 
-    public void setIdDistrito(int idDistrito) {
-        this.iddistrito = idDistrito;
+    public void setDistrito(int distrito) {
+        this.distrito = distrito;
     }
 
     public int getEstadoId() {
@@ -141,6 +136,14 @@ public class Usuario implements Serializable {
 
     public void setMunicipioId(int municipioId) {
         this.municipioid = municipioId;
+    }
+
+    public boolean getIsadmin() {
+        return isadmin;
+    }
+
+    public void setIsadmin(boolean isadmin) {
+        this.isadmin = isadmin;
     }
 
     @NonNull

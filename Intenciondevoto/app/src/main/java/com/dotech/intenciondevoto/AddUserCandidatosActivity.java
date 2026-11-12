@@ -69,23 +69,23 @@ public class AddUserCandidatosActivity extends AppCompatActivity {
         String[] cargosArray = cargoStr.split(",");
         List<Candidato> senadoresList = candidatoService.getAll();
         if (Objects.equals(cargosArray[0], "0:true")) {
-            compontentResourceList.add(new CompontentResource<>("Senador"));
-            compontentResourceList.add(new CompontentResource<>("Senador", Candidato::getNombre, "senador",
+            compontentResourceList.add(new CompontentResource<>("Diputado"));
+            compontentResourceList.add(new CompontentResource<>("Diputado", Candidato::getNombre, "diputado",
                     senadoresList.stream().filter(c -> c.getIdCargo() == 1).collect(Collectors.toList()), (c, i) -> setCandidatosHashmap(1, c.getIdCandidato())));
         }
         if (Objects.equals(cargosArray[1], "1:true")) {
-            compontentResourceList.add(new CompontentResource<>("Alcalde"));
-            compontentResourceList.add(new CompontentResource<>("Alcalde", Candidato::getNombre, "alcalde",
+            compontentResourceList.add(new CompontentResource<>("Senador"));
+            compontentResourceList.add(new CompontentResource<>("Senador", Candidato::getNombre, "senador",
                     senadoresList.stream().filter(c -> c.getIdCargo() == 2).collect(Collectors.toList()), (c, i) -> setCandidatosHashmap(2, c.getIdCandidato())));
         }
         if (Objects.equals(cargosArray[2], "2:true")) {
-            compontentResourceList.add(new CompontentResource<>("Gobernador"));
-            compontentResourceList.add(new CompontentResource<>("Gobernador", Candidato::getNombre, "gobernador",
+            compontentResourceList.add(new CompontentResource<>("Alcalde"));
+            compontentResourceList.add(new CompontentResource<>("Alcalde", Candidato::getNombre, "alcalde",
                     senadoresList.stream().filter(c -> c.getIdCargo() == 3).collect(Collectors.toList()), (c, i) -> setCandidatosHashmap(3, c.getIdCandidato())));
         }
         if (Objects.equals(cargosArray[3], "3:true")) {
-            compontentResourceList.add(new CompontentResource<>("Diputado"));
-            compontentResourceList.add(new CompontentResource<>("Diputado", Candidato::getNombre, "diputado",
+            compontentResourceList.add(new CompontentResource<>("Gobernador"));
+            compontentResourceList.add(new CompontentResource<>("Gobernador", Candidato::getNombre, "gobernador",
                     senadoresList.stream().filter(c -> c.getIdCargo() == 4).collect(Collectors.toList()), (c, i) -> setCandidatosHashmap(4, c.getIdCandidato())));
         }
         if (Objects.equals(cargosArray[4], "4:true")) {

@@ -14,11 +14,13 @@ import java.sql.SQLException;
 
 public class ParametrosServiceImpl extends DBServiceImpl<Parametros> implements IParametrosService {
     public ParametrosServiceImpl(Context context) {
-        super(context, Parametros.class);
+        super(context, Parametros.class, "idparametro");
+
     }
 
     @Override
     public Parametros getByKey(String key) {
+        lasterror = null;
         try {
             QueryBuilder<Parametros, ?> qb = daoImpl.getDao().queryBuilder();
             Where<Parametros, ?> where = qb.where();
@@ -49,8 +51,12 @@ public class ParametrosServiceImpl extends DBServiceImpl<Parametros> implements 
 
     @Override
     public boolean checkAppEnabled() {
+        this.lasterror = null;
         Parametros parametros = getByKey("FECHA_CADUCIDAD");
         if (parametros == null) {
+            if(lasterror == null) {
+                lasterror = "No se encuentra el parametro";
+            }
             return false;
         }
         String dateParam;
@@ -60,6 +66,7 @@ public class ParametrosServiceImpl extends DBServiceImpl<Parametros> implements 
             lasterror = "No se pudo obtener el año actual de la eleccion, revise con el administrador este dato";
             return false;
         }
-        return Common.isAppEnabled(dateParam);
+        lasterror = Common.isAppEnabled(dateParam);
+        return this.lasterror == null;
     }
 }

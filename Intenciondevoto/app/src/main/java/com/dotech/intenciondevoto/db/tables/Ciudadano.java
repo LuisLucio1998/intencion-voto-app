@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-@DatabaseTable(tableName = "ctCiudadano")
+@DatabaseTable(tableName = "tbCiudadano")
 
 public class Ciudadano implements Serializable {
     public static final String TAG = Ciudadano.class.getName();
@@ -32,8 +32,6 @@ public class Ciudadano implements Serializable {
     private String correoelectronico;
     @DatabaseField()
     private String ine;
-    @DatabaseField()
-    private String intenciondevoto;
     @DatabaseField()
     private double latitude;
     @DatabaseField()
@@ -110,14 +108,6 @@ public class Ciudadano implements Serializable {
 
     public void setIne(String ine) {
         this.ine = ine;
-    }
-
-    public String getIntenciondevoto() {
-        return intenciondevoto;
-    }
-
-    public void setIntenciondevoto(String intenciondevoto) {
-        this.intenciondevoto = intenciondevoto;
     }
 
     public double getLatitude() {

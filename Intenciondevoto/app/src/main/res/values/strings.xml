@@ -21,4 +21,98 @@
     <string name="total_de_ciudadanos">Total de ciudadanos: %d</string>
     <string name="version">Version %s (%d)</string>
 
+    <string-array name="estados">
+        <item> </item>
+        <item>Aguascalientes</item>
+        <item>Baja California</item>
+        <item>Baja California Sur</item>
+        <item>Campeche</item>
+        <item>Coahuila</item>
+        <item>Colima</item>
+        <item>Chiapas</item>
+        <item>Chihuahua</item>
+        <item>Ciudad de México</item>
+        <item>Durango</item>
+        <item>Guanajuato</item>
+        <item>Guerrero</item>
+        <item>Hidalgo</item>
+        <item>Jalisco</item>
+        <item>México</item>
+        <item>Michoacán</item>
+        <item>Morelos</item>
+        <item>Nayarit</item>
+        <item>Nuevo Leon</item>
+        <item>Oaxaca</item>
+        <item>Puebla</item>
+        <item>Querétaro</item>
+        <item>Quintana Roo</item>
+        <item>San Luis Potosí</item>
+        <item>Sinaloa</item>
+        <item>Sonora</item>
+        <item>Tabasco</item>
+        <item>Tamaulipas</item>
+        <item>Tlaxcala</item>
+        <item>Veracruz</item>
+        <item>Yucatán</item>
+        <item>Zacatecas</item>
+    </string-array>
+
+    <string-array name="estados_claves">
+        <item> </item>
+        <item>AGS</item>
+        <item>BC</item>
+        <item>BCS</item>
+        <item>CAM</item>
+        <item>COA</item>
+        <item>COL</item>
+        <item>CHP</item>
+        <item>CHH</item>
+        <item>CDMX</item>
+        <item>DUR</item>
+        <item>GTO</item>
+        <item>GRO</item>
+        <item>HGO</item>
+        <item>JAL</item>
+        <item>MEX</item>
+        <item>MIC</item>
+        <item>MOR</item>
+        <item>NAY</item>
+        <item>NL</item>
+        <item>OAX</item>
+        <item>PUE</item>
+        <item>QRO</item>
+        <item>QROO</item>
+        <item>SLP</item>
+        <item>SIN</item>
+        <item>SON</item>
+        <item>TAB</item>
+        <item>TAM</item>
+        <item>TLX</item>
+        <item>VER</item>
+        <item>YUC</item>
+        <item>ZAC</item>
+    </string-array>
+
+    <string-array name="empty_array">
+        <item> </item>
+    </string-array>
+
+    <string-array name="cargos">
+        <item>  </item>
+        <item>Diputado</item>
+        <item>Senador</item>
+        <item>Alcalde</item>
+        <item>Gobernador</item>
+        <item>Presidente</item>
+    </string-array>
+
+    <string-array name="partidos_array">
+        <item> </item>
+        <item>PRI</item>
+        <item>MORENA</item>
+        <item>PAN</item>
+        <item>MC</item>
+        <item>PT</item>
+        <item>PVEM</item>
+    </string-array>
 </resources>

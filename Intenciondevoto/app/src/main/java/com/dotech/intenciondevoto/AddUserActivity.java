@@ -78,7 +78,7 @@ public class AddUserActivity extends AppCompatActivity {
             if (valor == null || !Common.checkIfNumber(valor)) {
                 err = "El distrito ingresada es inválida";
             } else {
-                usuario.setIdDistrito(Integer.parseInt(valor));
+                usuario.setDistrito(Integer.parseInt(valor));
             }
             String cargoStr = hashMap.get("cargo_p");
             if (cargoStr == null || !cargoStr.contains("true")) {
@@ -100,30 +100,20 @@ public class AddUserActivity extends AppCompatActivity {
             Handler handler = new Handler(Looper.getMainLooper());
             executor.execute(() -> {
                 QueryRequest request = new QueryRequest();
-                Distrito resp = request.getDistrito(idEstado, usuario.getIdDistrito());
-                if (resp != null) {
-                    boolean est = request.getCandidatosByEstado(catalogosService, idEstado, idMunicipio, resp.getId(), integerList);
-                    request.cerrarConexion();
-                    if (est) {
-                        handler.post(() -> {
-                            hideDialog();
-                            Intent intent = new Intent(this, AddUserCandidatosActivity.class);
-                            intent.putExtra("usuarioData", usuario);
-                            intent.putExtra("cargos", cargoStr);
-                            startActivity(intent);
-                        });
-                    } else {
-                        String errorReq = request.getLastError();
-                        handler.post(() -> {
-                            Common.createAlertDialog(this, "Aviso", "Hubo un error al obtener los municipios: " + errorReq);
-                            hideDialog();
-                        });
-                    }
+                boolean est = request.getCandidatosByEstado(catalogosService, idEstado, idMunicipio, usuario.getDistrito(), integerList);
+                request.cerrarConexion();
+                if (est) {
+                    handler.post(() -> {
+                        hideDialog();
+                        Intent intent = new Intent(this, AddUserCandidatosActivity.class);
+                        intent.putExtra("usuarioData", usuario);
+                        intent.putExtra("cargos", cargoStr);
+                        startActivity(intent);
+                    });
                 } else {
-                    request.cerrarConexion();
                     String errorReq = request.getLastError();
                     handler.post(() -> {
-                        Common.createAlertDialog(this, "Aviso", "Hubo un error al obtener el distrito: " + errorReq);
+                        Common.createAlertDialog(this, "Aviso", "Hubo un error al obtener los municipios: " + errorReq);
                         hideDialog();
                     });
                 }

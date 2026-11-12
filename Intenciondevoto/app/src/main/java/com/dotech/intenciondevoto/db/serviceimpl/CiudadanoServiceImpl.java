@@ -22,7 +22,7 @@ public class CiudadanoServiceImpl extends DBServiceImpl<Ciudadano> implements IC
         try {
             QueryBuilder<Ciudadano, ?> qb = daoImpl.getDao().queryBuilder();
             Where<Ciudadano, ?> where = qb.where();
-            where.eq("viviendaId", idVivienda);
+            where.eq("viviendaid", idVivienda);
             return qb.query();
         } catch (SQLException e) {
             Log.d(TAG, "getCiudadanosByIdVivienda: ", e);

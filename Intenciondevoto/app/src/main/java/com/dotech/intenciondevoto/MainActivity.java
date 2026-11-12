@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
                         ParametrosServiceImpl parametrosService = new ParametrosServiceImpl(this);
                         if(!parametrosService.checkAppEnabled()) {
                             deleteAllCredentials(this);
-                            Common.createAlertDialog(this, "Aviso", "La app ya no se puede usar", (dialogInterface, i) -> {
+                            Common.createAlertDialog(this, "Aviso", "La app ya no se puede usar: " + parametrosService.getLastError(), (dialogInterface, i) -> {
                                 finish();
                             });
                             return;

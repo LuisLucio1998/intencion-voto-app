@@ -1,6 +1,5 @@
 package com.dotech.intenciondevoto;
 
-import static com.dotech.intenciondevoto.utils.Common.DEBUG_APP;
 import static com.dotech.intenciondevoto.utils.Common.showPopupProgressSpinner;
 
 import android.app.Activity;
@@ -14,7 +13,6 @@ import android.text.InputType;
 import android.util.Log;
 import android.view.MenuItem;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +22,7 @@ import com.dotech.intenciondevoto.components.CompontentResource;
 import com.dotech.intenciondevoto.db.serviceimpl.ViviendaServiceImpl;
 import com.dotech.intenciondevoto.db.tables.Usuario;
 import com.dotech.intenciondevoto.db.tables.Vivienda;
+import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.utils.Common;
 import com.dotech.intenciondevoto.utils.GlobalVariables;
@@ -75,9 +74,9 @@ public class AddViviendaActivity extends AppCompatActivity {
             Handler handler = new Handler(Looper.getMainLooper());
             executor.execute(() -> {
                 QueryRequest request = new QueryRequest();
-                vivienda = request.addNuevaVivienda(vivienda);
-                request.cerrarConexion();
-                if (vivienda != null) {
+                NetworkResult<Vivienda> viviendaResult = request.addNuevaVivienda(vivienda);
+                if (viviendaResult.isSuccess()) {
+                    vivienda = viviendaResult.getData();
                     handler.post(() -> {
                         ViviendaServiceImpl viviendaService = new ViviendaServiceImpl(this);
                         viviendaService.add(vivienda);
@@ -93,10 +92,9 @@ public class AddViviendaActivity extends AppCompatActivity {
                         });
                     });
                 } else {
-                    String errorReq = request.getLastError();
                     handler.post(() -> {
                         hideDialog();
-                        Common.createAlertDialog(this, "Aviso", "Hubo un error en el request " + errorReq);
+                        Common.createAlertDialog(this, "Aviso", viviendaResult.getError());
                     });
                 }
             });
@@ -137,7 +135,7 @@ public class AddViviendaActivity extends AppCompatActivity {
                     return;
                 }
                 Address addr = addresses.get(0);
-                Log.d(TAG, "onCreate: address  " + addr.toString());
+                Common.logInfo(TAG, "onCreate: address  " + addr.toString());
                 String address = addr.getThoroughfare();
                 String numberAddress = addr.getSubThoroughfare();
                 String colonia = addr.getSubLocality();
@@ -156,7 +154,7 @@ public class AddViviendaActivity extends AppCompatActivity {
                 Objects.requireNonNull(textInputMunicipio.getEditText()).setText(municipio);
                 Objects.requireNonNull(textInputEstado.getEditText()).setText(state);
             } catch (IOException e) {
-                Log.d(TAG, "onCreate: e ==> ", e);
+                Common.logError(TAG, "onCreate: e ==> "+ e.getMessage());
                 textInputEstado.setEnabled(true);
 
             }

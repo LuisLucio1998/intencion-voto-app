@@ -5,6 +5,7 @@ import android.util.Log;
 
 import com.dotech.intenciondevoto.db.service.ICiudadanoService;
 import com.dotech.intenciondevoto.db.tables.Ciudadano;
+import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.Where;
 
@@ -25,8 +26,8 @@ public class CiudadanoServiceImpl extends DBServiceImpl<Ciudadano> implements IC
             where.eq("viviendaid", idVivienda);
             return qb.query();
         } catch (SQLException e) {
-            Log.d(TAG, "getCiudadanosByIdVivienda: ", e);
-            lasterror = "No se pudo obtener las viviendas: " + e.getMessage();
+            Common.logInfo(TAG, "getCiudadanosByIdVivienda: "+ e.getMessage());
+            saveLastErrorDB("No se pudo obtener las viviendas: " + e.getMessage());
             return null;
         }
     }
@@ -37,8 +38,8 @@ public class CiudadanoServiceImpl extends DBServiceImpl<Ciudadano> implements IC
             return daoImpl.getDao().queryBuilder().selectColumns("id").query().stream().map(c ->
                     (CharSequence) (c.getId() + "")).collect(Collectors.joining(","));
         } catch (SQLException e) {
-            Log.d(TAG, "getIdCiudadanos: ", e);
-            lasterror = "No se pudo obtener las viviendas: " + e.getMessage();
+            Common.logInfo(TAG, "getIdCiudadanos: ", e);
+            saveLastErrorDB("No se pudo obtener las viviendas: " + e.getMessage());
             return "";
         }
     }

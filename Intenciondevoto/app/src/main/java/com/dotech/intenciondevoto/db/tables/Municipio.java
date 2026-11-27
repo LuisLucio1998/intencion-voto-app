@@ -16,35 +16,17 @@ public class Municipio {
     public static final String TAG = Municipio.class.getName();
     @DatabaseField(id = true)
     private int id;
-    @DatabaseField()
-    private int idestado;
+    @DatabaseField(columnName = "idestado")
+    private int idEstado;
     @DatabaseField()
     private String nombre;
-
-    public static List<Municipio> resulsetToMunicipio(ResultSet resultSet) {
-        ResulSetMapping<Municipio> mapping = new ResulSetMapping<>();
-        Municipio municipio = new Municipio();
-        try {
-            if(!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToMunicipio: ",e);
-            return null;
-        }
-        List<Municipio> municipioList = mapping.resulsetConvert(municipio,resultSet);
-        if(municipioList == null || municipioList.isEmpty()) {
-            return null;
-        }
-        return municipioList;
-    }
 
     public int getId() {
         return id;
     }
 
     public int getIdEstado() {
-        return idestado;
+        return idEstado;
     }
 
     public String getNombre() {

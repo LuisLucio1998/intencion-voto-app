@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
-import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -29,6 +28,7 @@ import com.dotech.intenciondevoto.db.tables.Ciudadano;
 import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
 import com.dotech.intenciondevoto.db.tables.SegmentoCategorias;
 import com.dotech.intenciondevoto.db.tables.UsuarioCandidatos;
+import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.utils.Common;
 import com.dotech.intenciondevoto.utils.SingleShotLocationProvider;
@@ -158,7 +158,7 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
                 text = "N/A";
             }
             if (text.equals("Si")) {
-                intencion.setIdCandidato(usrCand.getCandidatoid());
+                intencion.setIdCandidato(usrCand.getIdCandidato());
             } else if (text.equals("No")) {
                 Spinner spinnerOtroCandidato = (Spinner) componentsViews.getViewByTag("otroCandidato_" + idCargo);
                 int candidatoOtroId = (int) spinnerOtroCandidato.getTag(R.string.id_candidato);
@@ -196,12 +196,11 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
                     String check = hashmap.get("voto_pro" + idCargo);
                     UsuarioCandidatos candidato = usuarioCandidatosService.getIdCandidatoByIdCargo(idCargo);
                     boolean isPromovido = check != null && check.equals("true");
-                    boolean resp = request.actualizarIntencionesVoto(idCiudadano, idCargo, candidato.getCandidatoid(), isPromovido);
-                    if (resp) {
+                    NetworkResult<String> resp = request.actualizarIntencionesVoto(idCiudadano, idCargo, candidato.getIdCandidato(), isPromovido);
+                    if (resp.isSuccess()) {
                         candidatosListObject.add(new CandidatosObject(idCargo, candidato.getNombreCandidato(), isPromovido));
                     } else {
-                        request.cerrarConexion();
-                        String errorReq = request.getLastError();
+                        String errorReq = resp.getError();
                         handler.post(() -> {
                             hideDialog();
                             Common.createAlertDialog(this, "Aviso", "Hubo un error al insertar el ciudadano: " + errorReq);
@@ -210,12 +209,11 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
                     }
                 }
             }
-            request.cerrarConexion();
             handler.post(() -> {
                 hideDialog();
                 if (!candidatosListObject.isEmpty()) {
                     if (intencionCiudadanoService.actualizarIntencion(idCiudadano, candidatosListObject)) {
-                        Log.d(TAG, "handleEdit: err " + intencionCiudadanoService.getLastError());
+                        Common.logError(TAG, "handleEdit: err " + intencionCiudadanoService.getLastErrorDB());
                     }
                 }
                 Common.createAlertDialog(this, "Aviso", "Registro editado!", (dialogInterface, ia) -> {
@@ -237,23 +235,21 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
         Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
             QueryRequest request = new QueryRequest();
-            int resp = request.createRegistroCiudadano(ciudadano, ciudadanoIntencionList, ciudadanoService, intencionCiudadanoService);
-            request.cerrarConexion();
-            if (resp == -1) {
+            String resp = request.createRegistroCiudadano(ciudadano, ciudadanoIntencionList, ciudadanoService, intencionCiudadanoService);
+            if (resp == null) {
                 handler.post(() -> {
                     hideDialog();
                     if (viviendaService.addNumPersonas(ciudadano.getViviendaId())) {
-                        Log.d(TAG, "handleRequest: err " + viviendaService.getLastError());
+                        Common.logError(TAG, "handleRequest: err " + viviendaService.getLastErrorDB());
                     }
                     MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(this, "Aviso", "Registro creado, ¿Desea seguir registrando usuarios?");
                     builder.setPositiveButton(R.string.si, (dialogInterface, i) -> limpiarPantalla())
                             .setNegativeButton(R.string.no, (dialogInterface, i) -> finish()).show();
                 });
             } else {
-                String errorReq = request.getLastError();
                 handler.post(() -> {
                     hideDialog();
-                    Common.createAlertDialog(this, "Aviso", "Error paso " + resp + ", Hubo un error al insertar el ciudadano: " + errorReq);
+                    Common.createAlertDialog(this, "Aviso", "Hubo un error al insertar el ciudadano: " + resp);
                 });
             }
         });
@@ -296,7 +292,7 @@ public class RegistroCiudadanoActivity extends AppCompatActivity {
                 candLabel.setVisible(false);
                 compontentResourceList.add(candLabel);
                 // otros candidatos
-                List<Candidato> candidatosList = catalogosService.getCandidatoService().getCandidatosOtros(idCargo, userCand.getCandidatoid());
+                List<Candidato> candidatosList = catalogosService.getCandidatoService().getCandidatosOtros(idCargo, userCand.getIdCandidato());
                 CompontentResource<?> otroCandidato = getOtroCandComponent(userCand, idCargo, candidatosList);
                 compontentResourceList.add(otroCandidato);
                 // promovidos

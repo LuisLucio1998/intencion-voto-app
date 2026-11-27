@@ -5,6 +5,7 @@ import com.j256.ormlite.table.DatabaseTable;
 
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 @DatabaseTable(tableName = "ctVivienda")
 
@@ -19,12 +20,12 @@ public class Vivienda {
     private String calle;
     @DatabaseField()
     private String numero;
-    @DatabaseField()
-    private String codigopostal;
+    @DatabaseField(columnName = "codigopostal")
+    private String codigoPostal;
     @DatabaseField()
     private int externalid;
-    @DatabaseField()
-    private int usuarioid;
+    @DatabaseField(columnName = "usuarioid")
+    private int usuarioId;
     @DatabaseField()
     private String estado;
     @DatabaseField()
@@ -33,6 +34,9 @@ public class Vivienda {
     protected boolean sincronizado;
     @DatabaseField()
     protected int personas;
+
+    @DatabaseField(columnName = "fecha_creacion")
+    protected Date fechaCreacion;
 
     public int getId() {
         return id;
@@ -67,11 +71,11 @@ public class Vivienda {
     }
 
     public String getCodigopostal() {
-        return codigopostal;
+        return codigoPostal;
     }
 
     public void setCodigopostal(String codigopostal) {
-        this.codigopostal = codigopostal;
+        this.codigoPostal = codigopostal;
     }
 
     public int getExternalId() {
@@ -83,11 +87,11 @@ public class Vivienda {
     }
 
     public int getUsuarioId() {
-        return usuarioid;
+        return usuarioId;
     }
 
     public void setUsuarioId(int usuarioId) {
-        this.usuarioid = usuarioId;
+        this.usuarioId = usuarioId;
     }
 
     public String getEstado() {
@@ -122,18 +126,11 @@ public class Vivienda {
         this.personas = personas;
     }
 
-    public static List<Vivienda> resulsetToVivienda(ResultSet resultSet) {
-        ResulSetMapping<Vivienda> mapping = new ResulSetMapping<>();
-        Vivienda vivienda = new Vivienda();
-        List<Vivienda> viviendaList = mapping.resulsetConvert(vivienda,resultSet);
-        if(viviendaList == null || viviendaList.isEmpty()) {
-            return new ArrayList<>();
-        }
-        // las que vienen del resulset vienen por defecto sincronizadas
-        for (Vivienda vivienda1 : viviendaList) {
-            vivienda1.setSincronizado(true);
-        }
-        return viviendaList;
+    public Date getFechaCreacion() {
+        return fechaCreacion;
     }
 
+    public void setFechaCreacion(Date fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
+    }
 }

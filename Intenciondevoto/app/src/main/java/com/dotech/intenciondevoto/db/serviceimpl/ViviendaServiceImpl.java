@@ -6,6 +6,7 @@ import android.util.Log;
 import com.dotech.intenciondevoto.db.DaoImpl;
 import com.dotech.intenciondevoto.db.service.IViviendaService;
 import com.dotech.intenciondevoto.db.tables.Vivienda;
+import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.UpdateBuilder;
 import com.j256.ormlite.stmt.Where;
@@ -30,8 +31,8 @@ public class ViviendaServiceImpl extends DBServiceImpl<Vivienda> implements IViv
             where.eq("sincronizado", false);
             return qb.query();
         } catch (SQLException e) {
-            Log.d(TAG, "getViviendasSinSincronizar: ", e);
-            lasterror = "No se pudo obtener la sincronizacion de la vivienda: " + e.getMessage();
+            Common.logInfo(TAG, "getViviendasSinSincronizar: "+ e.getMessage());
+            saveLastErrorDB("No se pudo obtener la sincronizacion de la vivienda: " + e.getMessage());
             return null;
         }
     }
@@ -45,8 +46,8 @@ public class ViviendaServiceImpl extends DBServiceImpl<Vivienda> implements IViv
             updateBuilder.update();
             return true;
         } catch (SQLException e) {
-            Log.d(TAG, "setViviendaSync: ", e);
-            lasterror = "No se pudo guardar el estatus de sincronizacion en esta vivienda: " + e.getMessage();
+            Common.logInfo(TAG, "setViviendaSync: "+ e.getMessage());
+            saveLastErrorDB("No se pudo guardar el estatus de sincronizacion en esta vivienda: " + e.getMessage());
             return false;
         }
     }
@@ -56,8 +57,8 @@ public class ViviendaServiceImpl extends DBServiceImpl<Vivienda> implements IViv
         try {
             return viviendaDao.getDao().queryRawValue("select SUM(personas) from ctVivienda");
         } catch (SQLException e) {
-            Log.d(TAG, "getNumeroCiudadanos: ", e);
-            lasterror = "No se pudo obtener el num de ciudadanos: " + e.getMessage();
+            Common.logInfo(TAG, "getNumeroCiudadanos: "+ e.getMessage());
+            saveLastErrorDB("No se pudo obtener el num de ciudadanos: " + e.getMessage());
             return -1;
         }
     }
@@ -68,8 +69,8 @@ public class ViviendaServiceImpl extends DBServiceImpl<Vivienda> implements IViv
             return viviendaDao.getDao().queryBuilder().selectColumns("id").query().stream().map(vivienda ->
                     (CharSequence) (vivienda.getId() + "")).collect(Collectors.joining(","));
         } catch (SQLException e) {
-            Log.d(TAG, "getIdViviendas: ", e);
-            lasterror = "No se pudo obtener el num de ciudadanos: " + e.getMessage();
+            Common.logInfo(TAG, "getIdViviendas: "+ e.getMessage());
+            saveLastErrorDB("No se pudo obtener el num de ciudadanos: " + e.getMessage());
             return "";
         }
     }
@@ -85,8 +86,8 @@ public class ViviendaServiceImpl extends DBServiceImpl<Vivienda> implements IViv
             updateBuilder.updateColumnValue("personas", personas);
             return updateBuilder.update() > 0;
         } catch (SQLException e) {
-            Log.d(TAG, "addNumPersonas: ", e);
-            lasterror = "No se pudo agregar la persona: " + e.getMessage();
+            Common.logInfo(TAG, "addNumPersonas: " + e.getMessage());
+            saveLastErrorDB("No se pudo agregar la persona: " + e.getMessage());
             return false;
         }
     }

@@ -3,7 +3,6 @@ package com.dotech.intenciondevoto.components;
 import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.text.InputFilter;
-import android.util.Log;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,13 +18,11 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.dotech.intenciondevoto.R;
+import com.dotech.intenciondevoto.utils.Common;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -316,7 +313,7 @@ public class ComponentsViews {
     public void setInfoSpinner(String tag, String[] options, List<?> info) {
         View v = getViewByTag(tag);
         if (!(v instanceof Spinner)) {
-            Log.d(TAG, "setInfoSpinner: no se encontro el spinner");
+            Common.logInfo(TAG, "setInfoSpinner: no se encontro el spinner");
             return;
         }
         Spinner spinner = (Spinner) v;

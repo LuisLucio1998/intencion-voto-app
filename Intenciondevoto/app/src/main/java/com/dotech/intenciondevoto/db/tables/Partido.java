@@ -2,6 +2,10 @@ package com.dotech.intenciondevoto.db.tables;
 
 import android.util.Log;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
@@ -31,23 +35,5 @@ public class Partido {
 
     public String getNombre() {
         return nombre;
-    }
-
-    public static List<Partido> resulsetToPartido(ResultSet resultSet) {
-        ResulSetMapping<Partido> mapping = new ResulSetMapping<>();
-        Partido partido = new Partido();
-        try {
-            if(!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToPartido: ",e);
-            return null;
-        }
-        List<Partido> partidoList = mapping.resulsetConvert(partido,resultSet);
-        if(partidoList == null || partidoList.isEmpty()) {
-            return null;
-        }
-        return partidoList;
     }
 }

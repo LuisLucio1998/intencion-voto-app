@@ -23,6 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
 
+import com.dotech.intenciondevoto.BuildConfig;
 import com.dotech.intenciondevoto.R;
 import com.dotech.intenciondevoto.db.serviceimpl.CatalogosServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.CiudadanoServiceImpl;
@@ -32,17 +33,15 @@ import com.dotech.intenciondevoto.db.serviceimpl.UsuarioServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.ViviendaServiceImpl;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.sql.Connection;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
-
 public class Common {
     private static final int HOURS_SYNC = 6;
-    public static boolean DEBUG_APP = false;
+    public static boolean DEBUG_APP = BuildConfig.HABILITAR_LOGS;
     private static Dialog progressDialog = null;
 
     private Common() {
@@ -55,7 +54,7 @@ public class Common {
         editor.apply();
     }
 
-    private static long getLastSincronizacionCatalogos(Context context) {
+    private static long getLastSincronizacionCatalogos(@NonNull Context context) {
         SharedPreferences preferences = context.getSharedPreferences(context.getString(R.string.preferences_system), Context.MODE_PRIVATE);
         return preferences.getLong(context.getString(R.string.lastSincCatalogs), 0);
 
@@ -70,7 +69,7 @@ public class Common {
     }
 
 
-    public static void showPopupProgressSpinner(Context context, Boolean isShowing) {
+    public static void showPopupProgressSpinner(Context context, @NonNull Boolean isShowing) {
         if (isShowing) {
             progressDialog = new Dialog(context);
             progressDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -115,6 +114,7 @@ public class Common {
      * @return alert
      */
 
+    @NonNull
     public static MaterialAlertDialogBuilder createAlertDialogBuilder(Context context, String title, String text) {
         MaterialAlertDialogBuilder alertDialogBuilder = new MaterialAlertDialogBuilder(context);
         alertDialogBuilder.setTitle(title).setMessage(text);
@@ -122,7 +122,7 @@ public class Common {
     }
 
 
-    public static boolean checkConnectInternet(Context context) {
+    public static boolean checkConnectInternet(@NonNull Context context) {
         ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         Network activeNetwork = connectivityManager.getActiveNetwork();
         NetworkCapabilities cap = connectivityManager.getNetworkCapabilities(activeNetwork);
@@ -174,7 +174,7 @@ public class Common {
         try {
             date = format.parse(parametro);
         } catch (ParseException e) {
-            Log.d("Common", "isAppEnabled: err " + e.getMessage());
+            Common.logError("Common", "isAppEnabled: err " + e.getMessage());
             return "err: " +e.getMessage();
         }
         if (date == null) {
@@ -197,5 +197,28 @@ public class Common {
         new ViviendaServiceImpl(context).deleteAll();
         Common.restartLastSincronizacionCatalogos(context);
         GlobalVariables.setUsuario(null);
+    }
+
+    public static void logInfo(String tag, String msg) {
+        if (DEBUG_APP) {
+            Log.i(tag, msg);
+        }
+    }
+
+    public static void logInfo(String tag, String msg, Exception e) {
+        if (DEBUG_APP) {
+            Log.i(tag, msg, e);
+        }
+    }
+
+    public static void logError(String tag, String msg) {
+        if (DEBUG_APP) {
+            Log.e(tag, msg);
+        }
+    }
+    public static void logError(String tag, String msg, Exception e) {
+        if (DEBUG_APP) {
+            Log.e(tag, msg, e);
+        }
     }
 }

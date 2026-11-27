@@ -5,46 +5,51 @@ import android.util.Log;
 
 import com.dotech.intenciondevoto.db.DaoImpl;
 import com.dotech.intenciondevoto.db.DbHelper;
+import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.Where;
 
 import java.sql.SQLException;
 import java.util.List;
 
-class DBServiceImpl<T> {
-    public static final String DATABASE_NAME = "intencion_voto_new.sqlite";
-    public static final int DB_VERSION = 8;
-    protected final DbHelper<T> dbHelper;
+public class DBServiceImpl<T> {
+    protected final DbHelper dbHelper;
     protected final DaoImpl<T> daoImpl;
-    protected String lasterror;
+    protected String lasterrorDB;
     protected String TAG;
     private final String idTable;
 
     public DBServiceImpl(Context context, Class<T> clazz) {
         this(context, clazz, "id");
     }
+
     public DBServiceImpl(Context context, Class<T> clazz, String idTable) {
-        this.dbHelper = new DbHelper<T>(context, DB_VERSION, DATABASE_NAME, clazz);
+        this.dbHelper = DbHelper.getHelper(context);
         this.TAG = clazz.getName();
         this.idTable = idTable;
         daoImpl = new DaoImpl<>(clazz, dbHelper);
     }
 
-    public String getLastError() {
-        return lasterror;
+    public String getLastErrorDB() {
+        return lasterrorDB;
+    }
+
+    public void saveLastErrorDB(String lasterror) {
+        this.lasterrorDB = lasterror;
     }
 
     public List<T> getAll() {
         return daoImpl.getAll();
     }
 
-    public boolean add(T t) {
+    public int add(T t) {
         try {
-            return daoImpl.insertOrUpdate(t);
-        } catch (SQLException throwables) {
-            this.lasterror = throwables.getMessage();
-            Log.d(TAG, "addUser: " + throwables);
-            return false;
+            daoImpl.insertOrUpdate(t);
+            return -1;
+        } catch (Exception e) {
+            Common.logError(TAG, "add: "+ e.getMessage());
+            lasterrorDB = "No se pudo insertar: " + e.getMessage();
+            return -2;
         }
     }
 
@@ -53,8 +58,8 @@ class DBServiceImpl<T> {
             int count = daoImpl.getDao().deleteById(id);
             return count > 0;
         } catch (SQLException e) {
-            Log.d(TAG, "deleteById: ", e);
-            lasterror = "No se pudo borrar: " + e.getMessage();
+            Common.logError(TAG, "deleteById: " + e);
+            lasterrorDB = "No se pudo borrar: " + e.getMessage();
             return false;
         }
     }
@@ -66,30 +71,40 @@ class DBServiceImpl<T> {
             where.eq(idTable, id);
             return qb.queryForFirst();
         } catch (SQLException e) {
-            Log.d(TAG, "getById: ", e);
-            lasterror = "No se pudo obtener este valor: " + e.getMessage();
+            Common.logError(TAG, "getById: "+ e.getMessage());
+            lasterrorDB = "No se pudo obtener este valor: " + e.getMessage();
             return null;
         }
     }
 
-    public boolean addAll(List<T> list, boolean deletePrevious) {
+    /**
+     * Agrega una lista de objetos a la base de datos.
+     * @param list lista
+     * @param deletePrevious eliminar los datos anteriores
+     * @return retorna la posicion en la que fallo un registro
+     *          -1 si no hubo errores
+     *          -2 si hubo un error al eliminar los datos anteriores
+     */
+    public int addAll(List<T> list, boolean deletePrevious) {
         try {
-            if(deletePrevious) {
+            if (deletePrevious) {
                 deleteAll();
             }
-            for (T t : list) {
-                if (!daoImpl.insertOrUpdate(t)) {
-                    Log.d(TAG, "addAll: no se inserto este valor" + t);
+            for (int i = 0; i < list.size(); i++) {
+                if (!daoImpl.insertOrUpdate(list.get(i))) {
+                    Common.logError(TAG, "addAll: no se inserto este valor" + list.get(i));
+                    return i;
                 }
             }
-            return true;
-        } catch (SQLException e) {
-            Log.d(TAG, "addAll: err ", e);
-            lasterror = "No se pudo insertar los valores, error : " + e.getMessage();
-            return false;
+        } catch (Exception e) {
+            Common.logError(TAG, "addAll exception: " + e.getMessage());
+            lasterrorDB = "No se pudo insertar: " + e.getMessage();
+            return -2;
         }
+        return -1;
     }
-    public boolean addAll(List<T> list) {
+
+    public int addAll(List<T> list) {
         return addAll(list, true);
     }
 

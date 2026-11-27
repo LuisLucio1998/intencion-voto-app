@@ -17,11 +17,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.dotech.intenciondevoto.components.ComponentsViews;
 import com.dotech.intenciondevoto.components.CompontentResource;
 import com.dotech.intenciondevoto.db.serviceimpl.CatalogosServiceImpl;
+import com.dotech.intenciondevoto.db.tables.Candidato;
 import com.dotech.intenciondevoto.db.tables.Cargo;
-import com.dotech.intenciondevoto.db.tables.Distrito;
 import com.dotech.intenciondevoto.db.tables.Estado;
 import com.dotech.intenciondevoto.db.tables.Municipio;
 import com.dotech.intenciondevoto.db.tables.Usuario;
+import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.utils.Common;
 import com.google.android.material.button.MaterialButton;
@@ -39,6 +40,7 @@ public class AddUserActivity extends AppCompatActivity {
     private CatalogosServiceImpl catalogosService;
     private List<Integer> integerList;
     private int idMunicipio = 0;
+    String msgCand = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,9 +102,19 @@ public class AddUserActivity extends AppCompatActivity {
             Handler handler = new Handler(Looper.getMainLooper());
             executor.execute(() -> {
                 QueryRequest request = new QueryRequest();
-                boolean est = request.getCandidatosByEstado(catalogosService, idEstado, idMunicipio, usuario.getDistrito(), integerList);
-                request.cerrarConexion();
-                if (est) {
+                NetworkResult<List<Candidato>> candidatosResult = request.getCandidatosByEstado(idEstado, idMunicipio, usuario.getDistrito(), integerList);
+                if (!candidatosResult.isSuccess()) {
+                    msgCand = "candidatos by estado error: " + candidatosResult.getError();
+                } else {
+                    if (!candidatosResult.getData().isEmpty()) {
+                        if (catalogosService.getCandidatoService().addAll(candidatosResult.getData()) != -1) {
+                            msgCand = "Error al persistir candidatos by estado en la base de datos local";
+                        }
+                    } else {
+                        msgCand = "No se encontraron candidatos en este distrito";
+                    }
+                }
+                if (msgCand == null) {
                     handler.post(() -> {
                         hideDialog();
                         Intent intent = new Intent(this, AddUserCandidatosActivity.class);
@@ -111,9 +123,8 @@ public class AddUserActivity extends AppCompatActivity {
                         startActivity(intent);
                     });
                 } else {
-                    String errorReq = request.getLastError();
                     handler.post(() -> {
-                        Common.createAlertDialog(this, "Aviso", "Hubo un error al obtener los municipios: " + errorReq);
+                        Common.createAlertDialog(this, "Aviso", msgCand);
                         hideDialog();
                     });
                 }
@@ -138,10 +149,7 @@ public class AddUserActivity extends AppCompatActivity {
         }));
 
         compontentResourceList.add(new CompontentResource<>("Municipio"));
-        compontentResourceList.add(new CompontentResource<>("municipio", Municipio::getNombre, "municipio", new ArrayList<>(), (municipio, i) -> {
-            idMunicipio = municipio.getId();
-            Log.d("idMunicipio", "fillCoponents: ");
-        }));
+        compontentResourceList.add(new CompontentResource<>("municipio", Municipio::getNombre, "municipio", new ArrayList<>(), (municipio, i) -> idMunicipio = municipio.getId()));
         List<Cargo> candidatosList = catalogosService.getCargoService().getAll();
         compontentResourceList.add(new CompontentResource<>("Distrito", 3, InputType.TYPE_CLASS_NUMBER, "distrito"));
         compontentResourceList.add(new CompontentResource<>("Seleccione los cargos"));
@@ -173,14 +181,15 @@ public class AddUserActivity extends AppCompatActivity {
         Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
             QueryRequest request = new QueryRequest();
-            List<Municipio> municipioList = request.getMunicipios(idEstado);
-            request.cerrarConexion();
+            NetworkResult<List<Municipio>> municipioResp = request.getMunicipios(idEstado);
             handler.post(() -> {
                 hideDialog();
-                if (municipioList == null) {
-                    Common.createAlertDialog(this, "Aviso", "No se pudo obtener los municipios del estado");
+                if (!municipioResp.isSuccess()) {
+                    Common.logInfo("getMunicipios", "getMunicipios: " + municipioResp.getError());
+                    Common.createAlertDialog(this, "Aviso", "No se pudo obtener los municipios del estado: ");
                     return;
                 }
+                List<Municipio> municipioList = municipioResp.getData();
                 componentsViews.setInfoSpinner("municipio", municipioList.stream().map(Municipio::getNombre).toArray(String[]::new), municipioList);
             });
         });

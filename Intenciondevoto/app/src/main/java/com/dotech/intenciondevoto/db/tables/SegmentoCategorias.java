@@ -21,24 +21,6 @@ public class SegmentoCategorias {
     @DatabaseField()
     private int year;
 
-    public static List<SegmentoCategorias> resulsetToSegmentoCategorias(ResultSet resultSet) {
-        ResulSetMapping<SegmentoCategorias> mapping = new ResulSetMapping<>();
-        SegmentoCategorias segmentoCategorias = new SegmentoCategorias();
-        try {
-            if(!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToSegmentoCategorias: ",e);
-            return null;
-        }
-        List<SegmentoCategorias> segmentoCategoriasList = mapping.resulsetConvert(segmentoCategorias,resultSet);
-        if(segmentoCategoriasList == null || segmentoCategoriasList.isEmpty()) {
-            return null;
-        }
-        return segmentoCategoriasList;
-    }
-
     public int getId() {
         return id;
     }

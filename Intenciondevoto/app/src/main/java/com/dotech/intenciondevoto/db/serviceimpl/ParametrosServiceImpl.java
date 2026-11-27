@@ -20,15 +20,13 @@ public class ParametrosServiceImpl extends DBServiceImpl<Parametros> implements 
 
     @Override
     public Parametros getByKey(String key) {
-        lasterror = null;
         try {
             QueryBuilder<Parametros, ?> qb = daoImpl.getDao().queryBuilder();
             Where<Parametros, ?> where = qb.where();
             where.eq("key", key);
             return qb.queryForFirst();
         } catch (SQLException e) {
-            Log.d(TAG, "getByKey: ", e);
-            lasterror = "No se pudo obtener este parametro: " + e.getMessage();
+            saveLastErrorDB("No se pudo obtener este parametro: " + e.getMessage());
             return null;
         }
     }
@@ -43,7 +41,7 @@ public class ParametrosServiceImpl extends DBServiceImpl<Parametros> implements 
         try {
             year = Integer.parseInt(parametros.getValor());
         } catch (NumberFormatException ex) {
-            lasterror = "No se pudo obtener el año actual de la eleccion, revise con el administrador este dato";
+            saveLastErrorDB("No se pudo obtener el año actual de la eleccion, revise con el administrador");
             return -1;
         }
         return year;
@@ -51,22 +49,18 @@ public class ParametrosServiceImpl extends DBServiceImpl<Parametros> implements 
 
     @Override
     public boolean checkAppEnabled() {
-        this.lasterror = null;
         Parametros parametros = getByKey("FECHA_CADUCIDAD");
         if (parametros == null) {
-            if(lasterror == null) {
-                lasterror = "No se encuentra el parametro";
-            }
             return false;
         }
         String dateParam;
         try {
             dateParam = parametros.getValor();
         } catch (NumberFormatException ex) {
-            lasterror = "No se pudo obtener el año actual de la eleccion, revise con el administrador este dato";
+            saveLastErrorDB("No se pudo obtener la fecha de caducidad de la app, revise con el administrador");
             return false;
         }
-        lasterror = Common.isAppEnabled(dateParam);
-        return this.lasterror == null;
+        String resp = Common.isAppEnabled(dateParam);
+        return resp == null;
     }
 }

@@ -1,5 +1,6 @@
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+
 plugins {
     alias(libs.plugins.androidApplication)
 }
@@ -7,7 +8,6 @@ plugins {
 android {
     namespace = "com.dotech.intenciondevoto"
     compileSdk = 34
-
     defaultConfig {
         applicationId = "com.dotech.intenciondevoto"
         minSdk = 26
@@ -20,7 +20,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            buildConfigField("boolean", "HABILITAR_LOGS", "false")
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -38,6 +39,7 @@ android {
         }
 
         debug {
+            buildConfigField("boolean", "HABILITAR_LOGS", "true")
             applicationVariants.all {
                 val variant = this
                 variant.outputs
@@ -59,6 +61,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
@@ -79,4 +82,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+    // gson
+
+    implementation("com.google.code.gson:gson:2.8.6")
 }

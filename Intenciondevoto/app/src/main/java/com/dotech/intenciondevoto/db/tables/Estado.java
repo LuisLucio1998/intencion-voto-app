@@ -2,6 +2,10 @@ package com.dotech.intenciondevoto.db.tables;
 
 import android.util.Log;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
@@ -22,6 +26,7 @@ public class Estado {
     @DatabaseField()
     private String clave;
 
+
     public int getId() {
         return id;
     }
@@ -32,22 +37,5 @@ public class Estado {
 
     public String getClave() {
         return clave;
-    }
-    public static List<Estado> resulsetToEstado(ResultSet resultSet) {
-        ResulSetMapping<Estado> mapping = new ResulSetMapping<>();
-        Estado estado = new Estado();
-        try {
-            if(!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToEstado: ",e);
-            return null;
-        }
-        List<Estado> estadoList = mapping.resulsetConvert(estado,resultSet);
-        if(estadoList == null || estadoList.isEmpty()) {
-            return null;
-        }
-        return estadoList;
     }
 }

@@ -24,6 +24,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.dotech.intenciondevoto.db.tables.Municipio;
+import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -168,7 +169,6 @@ public class AddCandidatosActivity extends AppCompatActivity {
                 String strDistrito = layDistrito.getVisibility() == VISIBLE ? txtDistrito.getText().toString().trim() : "0";
                 executor.execute(() -> {
                     String resp = request.addCandidato(
-                            this,
                             nombre,
                             cargoSeleccionado,
                             partidoPos,
@@ -315,8 +315,7 @@ public class AddCandidatosActivity extends AppCompatActivity {
         final String claveConsulta = clave;
         showDialog();
         executor.execute(() -> {
-            List<Municipio> resultado =
-                    request.getMunicipiosByClave(claveConsulta);
+            NetworkResult<List<Municipio>> resultado = request.getMunicipiosByClave(claveConsulta);
             handler.post(() -> {
                 hideDialog();
                 // revisa que no intente enviar el mismo resultado
@@ -324,8 +323,8 @@ public class AddCandidatosActivity extends AppCompatActivity {
                     return;
                 }
                 hideShowMunicipiosText(true);
-                municipiosList = resultado != null
-                        ? resultado
+                municipiosList = resultado.isSuccess()
+                        ? resultado.getData()
                         : new ArrayList<>();
                 String[] lista = new String[municipiosList.size() + 1];
                 lista[0] = "Seleccione un municipio";

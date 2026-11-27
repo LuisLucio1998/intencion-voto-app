@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.dotech.intenciondevoto.db.serviceimpl.UsuarioServiceImpl;
 import com.dotech.intenciondevoto.db.tables.Usuario;
+import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.utils.Common;
 import com.google.android.material.textfield.TextInputLayout;
@@ -27,6 +28,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
 public class LoginActivity extends AppCompatActivity {
     TextInputLayout layUsuario;
     TextInputLayout layPassword;
@@ -88,24 +90,24 @@ public class LoginActivity extends AppCompatActivity {
             Handler handler = new Handler(Looper.getMainLooper());
             executor.execute(() -> {
                 QueryRequest request = new QueryRequest();
-                Usuario user = request.getUser(usuarioText, password);
-                if (user != null) {
-                    if (!service.add(user)) {
+                NetworkResult<Usuario> user = request.getUser(usuarioText, password);
+                if (user.isSuccess() && user.getData() != null) {
+                    Usuario userLogged = user.getData();
+                    if (service.add(userLogged) != -1) {
                         active = true;
                         handler.post(() -> {
                             hideDialog();
-                            Common.createAlertDialog(this, "Aviso", "Hubo un error al insertar los datos del usuario " + service.getLastError());
+                            Common.createAlertDialog(this, "Aviso", "Hubo un error al insertar los datos del usuario " + service.getLastErrorDB());
                             view.setEnabled(true);
                         });
                         return;
                     }
-                    boolean isSync = request.syncDatosUsuario(this, user);
-                    request.cerrarConexion();
-                    if (!isSync) {
+                    String syncUser = request.syncDatosUsuario(this, userLogged);
+                    if (syncUser != null) {
                         active = true;
                         handler.post(() -> {
                             hideDialog();
-                            Common.createAlertDialog(this, "Aviso", "Hubo un error al obtener catalogos: " + request.getLastError());
+                            Common.createAlertDialog(this, "Aviso", "Hubo un error al obtener catalogos: " + syncUser);
                             view.setEnabled(true);
                         });
                         return;
@@ -118,12 +120,10 @@ public class LoginActivity extends AppCompatActivity {
                         finish();
                     });
                 } else {
-                    request.cerrarConexion();
                     active = true;
-                    String err = request.getLastError();
                     handler.post(() -> {
                         hideDialog();
-                        Common.createAlertDialog(this, "Aviso", err == null ? "Usuario o contraseña no son válidos" : "Hubo un error en el request " + err);
+                        Common.createAlertDialog(this, "Aviso", user.getError());
                         view.setEnabled(true);
                     });
                 }
@@ -135,43 +135,24 @@ public class LoginActivity extends AppCompatActivity {
         showPopupProgressSpinner(this, false);
     }
 
-    String err = null;
-
     private void checkUserLogged() {
         if (!checkConnectInternet(this)) {
             Common.createAlertDialog(this, "Aviso", "Se necesita conexión a internet para registrar un usuario");
             return;
         }
-        err = null;
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
-            // primero hacemos un ping a la base de datos desde el celular para ver si hay conexion
             QueryRequest request = new QueryRequest();
-            try {
-                if (request.isNotConnected()) {
-                    err = "Hubo un error al conectar la app con el servidor, intente de nuevo más tarde.";
+            String resp = request.syncCatalogos(this);
+            handler.post(() -> {
+                if (resp == null) {
+                    Intent intent = new Intent(this, AddUserActivity.class);
+                    startActivity(intent);
+                } else {
+                    Common.createAlertDialog(this, "Aviso", "Hubo un error al sincronizar los catálogos. \n" + resp, (dialogInterface, i) -> finish());
                 }
-            } catch (Exception e) {
-                err = "Hubo un error al conectar la app con el servidor, intente de nuevo más tarde. Error: " + e.getMessage();
-            }
-            if (err != null) {
-                request.cerrarConexion();
-                handler.post(() -> Common.createAlertDialogBuilder(this, "Aviso", err));
-            } else {
-                boolean success = request.syncCatalogos(this);
-                request.cerrarConexion();
-                handler.post(() -> {
-                    if (success) {
-                        Intent intent = new Intent(this, AddUserActivity.class);
-                        startActivity(intent);
-                    } else {
-                        Common.createAlertDialog(this, "Aviso", "Hubo un error al sincronizar los catálogos: " + request.getLastError(), (dialogInterface, i) -> {
-                            finish();
-                        });
-                    }
-                });
-            }
+            });
         });
     }
 }

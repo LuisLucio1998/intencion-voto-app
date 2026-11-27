@@ -2,6 +2,10 @@ package com.dotech.intenciondevoto.db.tables;
 
 import android.util.Log;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
@@ -33,23 +37,5 @@ public class Cargo {
 
     public String getDescripcion() {
         return descripcion;
-    }
-
-    public static List<Cargo> resulsetToCargo(ResultSet resultSet) {
-        ResulSetMapping<Cargo> mapping = new ResulSetMapping<>();
-        Cargo cargo = new Cargo();
-        try {
-            if(!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToCargo: ",e);
-            return null;
-        }
-        List<Cargo> cargoList = mapping.resulsetConvert(cargo,resultSet);
-        if(cargoList == null || cargoList.isEmpty()) {
-            return null;
-        }
-        return cargoList;
     }
 }

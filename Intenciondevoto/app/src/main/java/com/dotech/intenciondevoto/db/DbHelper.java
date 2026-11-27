@@ -4,122 +4,122 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
+import com.dotech.intenciondevoto.db.tables.Candidato;
+import com.dotech.intenciondevoto.db.tables.Cargo;
+import com.dotech.intenciondevoto.db.tables.Ciudadano;
+import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
+import com.dotech.intenciondevoto.db.tables.Distrito;
+import com.dotech.intenciondevoto.db.tables.Estado;
+import com.dotech.intenciondevoto.db.tables.Municipio;
+import com.dotech.intenciondevoto.db.tables.Parametros;
+import com.dotech.intenciondevoto.db.tables.Partido;
+import com.dotech.intenciondevoto.db.tables.SegmentoCategorias;
+import com.dotech.intenciondevoto.db.tables.Usuario;
+import com.dotech.intenciondevoto.db.tables.UsuarioCandidatos;
+import com.dotech.intenciondevoto.db.tables.Vivienda;
+import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.android.apptools.OrmLiteSqliteOpenHelper;
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.support.ConnectionSource;
-import com.j256.ormlite.table.DatabaseTableConfig;
 import com.j256.ormlite.table.TableUtils;
 
-import java.io.File;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
-public class DbHelper<T> extends OrmLiteSqliteOpenHelper {
-    public static final String TAG = DbHelper.class.getName();
-    private final Class<T> tableClass;
-    private Dao myDao;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 
-    /**
-     * Crea el db helper de la bd.
-     * Verifica si la base de datos existe, ademas de verificar si la tabla de la clase
-     * existe en la base de datos
-     * @param context         Associated content from the application. This is needed to locate the database.
-     * @param databaseVersion Version of the database we are opening. This causes {@link #onUpgrade(SQLiteDatabase, int, int)} to be
-     */
-    public DbHelper(Context context, int databaseVersion, String dbPath, Class<T> tableClass) {
-        super(context, dbPath, null, databaseVersion);
-        File dbFile = context.getDatabasePath(dbPath);
-        SQLiteDatabase database = SQLiteDatabase.openOrCreateDatabase(dbFile, null);
-        this.tableClass = tableClass;
-        try {
-            this.myDao = getDao(tableClass);
-            if (!tableExist(database, DatabaseTableConfig.extractTableName(connectionSource.getDatabaseType(), tableClass))) {
-                onCreate(database, myDao.getConnectionSource());
-            }
-        } catch (SQLException throwables) {
-            Log.e(TAG, "DbOcrHelper: ", throwables);
+public class DbHelper extends OrmLiteSqliteOpenHelper {
+    public static final String TAG = DbHelper.class.getSimpleName();
+
+    // Configuración de la base de datos
+    private static final String DATABASE_NAME = "intencion_voto.sqlite";
+    private static final int DATABASE_VERSION = 2;
+
+    // Singleton para evitar fugas de memoria (Memory Leaks)
+    private static DbHelper instance;
+
+    // Caché de DAOs para mejorar el rendimiento
+    private final Map<Class<?>, Dao<?, ?>> daoCache = new ConcurrentHashMap<>();
+
+    public static synchronized DbHelper getHelper(Context context) {
+        if (instance == null) {
+            // Usamos applicationContext para que el helper sobreviva a cambios de Activities
+            instance = new DbHelper(context.getApplicationContext());
         }
+        return instance;
     }
 
-    /**
-     * What to do when your database needs to be created. Usually this entails creating the tables and loading any
-     * initial data.
-     *
-     * <p>
-     * <b>NOTE:</b> You should use the connectionSource argument that is passed into this method call or the one
-     * returned by getConnectionSource(). If you use your own, a recursive call or other unexpected results may result.
-     * </p>
-     *
-     * @param database         Database being created.
-     * @param connectionSource conn
-     */
+    private DbHelper(Context context) {
+        // OrmLite maneja automáticamente la creación y apertura del archivo
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
     @Override
     public void onCreate(SQLiteDatabase database, ConnectionSource connectionSource) {
         try {
-            TableUtils.createTableIfNotExists(connectionSource, tableClass);
-        } catch (SQLException throwables) {
-            Log.e(TAG, "onCreate: ", throwables);
+            Log.i(TAG, "Creando base de datos y tablas...");
+
+            // Tablas de Catálogos y Usuarios
+            createTableIfNotExists(Candidato.class);
+            createTableIfNotExists(Cargo.class);
+            createTableIfNotExists(Ciudadano.class);
+            createTableIfNotExists(CiudadanoIntencion.class);
+            createTableIfNotExists(Distrito.class);
+            createTableIfNotExists(Estado.class);
+            createTableIfNotExists(Municipio.class);
+            createTableIfNotExists(Parametros.class);
+            createTableIfNotExists(Partido.class);
+            createTableIfNotExists(SegmentoCategorias.class);
+            createTableIfNotExists(Usuario.class);
+            createTableIfNotExists(UsuarioCandidatos.class);
+            createTableIfNotExists(Vivienda.class);
+
+            Log.i(TAG, "Todas las tablas han sido creadas con éxito.");
+        } catch (Exception e) {
+            Common.logError(TAG, "Error crítico al crear las tablas de la base de datos", e);
+        }
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase database, ConnectionSource connectionSource, int oldVersion, int newVersion) {
+        // Lógica de migración (por ahora borramos y recreamos)
+        try {
+            Log.i(TAG, "Actualizando base de datos de v" + oldVersion + " a v" + newVersion);
+            // TableUtils.dropTable(connectionSource, TuClase.class, true);
+            onCreate(database, connectionSource);
+        } catch (Exception e) {
+            Common.logError(TAG, "Error al actualizar la base de datos", e);
         }
     }
 
     /**
-     * What to do when your database needs to be updated. This could mean careful migration of old data to new data.
-     * Maybe adding or deleting database columns, etc..
-     *
-     * <p>
-     * <b>NOTE:</b> You should use the connectionSource argument that is passed into this method call or the one
-     * returned by getConnectionSource(). If you use your own, a recursive call or other unexpected results may result.
-     * </p>
-     *
-     * @param database         Database being upgraded.
-     * @param connectionSource To use get connections to the database to be updated.
-     * @param oldVersion       The version of the current database so we can know what to do to the database.
-     * @param newVersion version
+     * Asegura que una tabla existe. Útil para tu arquitectura de servicios genéricos.
+     */
+    public <T> void createTableIfNotExists(Class<T> clazz) {
+        try {
+            TableUtils.createTableIfNotExists(getConnectionSource(), clazz);
+        } catch (SQLException e) {
+            Common.logError(TAG, "No se pudo crear la tabla: " + clazz.getSimpleName(), e);
+        }
+    }
+
+    /**
+     * Obtiene un DAO de forma segura y eficiente usando caché.
      */
     @Override
-    public void onUpgrade(SQLiteDatabase database, ConnectionSource connectionSource, int oldVersion, int newVersion) {
-        try {
-            if (tableExist(database, DatabaseTableConfig.extractTableName(connectionSource.getDatabaseType(), tableClass))) {
-                TableUtils.dropTable(connectionSource, tableClass, false);
-            }
-            onCreate(database, connectionSource);
-        } catch (SQLException throwables) {
-            Log.e(TAG, "onUpgrade: ", throwables);
+    @SuppressWarnings("unchecked")
+    public <D extends Dao<T, ?>, T> D getDao(Class<T> clazz) throws SQLException {
+        if (!daoCache.containsKey(clazz)) {
+            D dao = super.getDao(clazz);
+            daoCache.put(clazz, dao);
         }
-    }
-
-    private boolean tableExist(SQLiteDatabase database, String tableName) {
-        boolean tableExist = false;
-        try {
-            database.query(tableName, null, null, null, null, null, null);
-            tableExist = true;
-        } catch (Exception e) {
-            Log.e(TAG, "checkTableExist: ", e);
-        }
-        return tableExist;
-    }
-
-    @Override
-    public <D extends Dao<k, ?>, k> D getDao(Class<k> clazz) throws SQLException {
-        return super.getDao(clazz);
-    }
-
-    public <K> List<K> selectAll() {
-        try {
-            return myDao.queryForAll();
-        } catch (SQLException throwables) {
-            Log.d(TAG, "deleteAll: "+ throwables);
-        }
-        return new ArrayList<>();
-    }
-
-    public <K> Dao.CreateOrUpdateStatus createOrUpdate(T obj) throws SQLException {
-        return myDao.createOrUpdate(obj);
+        return (D) daoCache.get(clazz);
     }
 
     @Override
     public void close() {
         super.close();
+        daoCache.clear();
+        instance = null;
     }
 }

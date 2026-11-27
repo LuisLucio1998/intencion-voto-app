@@ -16,15 +16,15 @@ public class CiudadanoIntencion {
     public static final String TAG = CiudadanoIntencion.class.getName();
     @DatabaseField(id = true)
     private int id;
-    @DatabaseField()
-    private int idciudadano;
+    @DatabaseField(columnName = "idciudadano")
+    private int idCiudadano;
 
-    @DatabaseField()
-    private int idcargo;
-    @DatabaseField()
-    private String intencionvoto;
-    @DatabaseField()
-    private int idcandidato;
+    @DatabaseField(columnName = "idcargo")
+    private int idCargo;
+    @DatabaseField(columnName = "intencionvoto")
+    private String intencionVoto;
+    @DatabaseField(columnName = "idcandidato")
+    private int idCandidato;
     @DatabaseField()
     private String promovido;
 
@@ -44,35 +44,35 @@ public class CiudadanoIntencion {
     }
 
     public int getIdCiudadano() {
-        return idciudadano;
+        return idCiudadano;
     }
 
     public void setIdCiudadano(int idCiudadano) {
-        this.idciudadano = idCiudadano;
+        this.idCiudadano = idCiudadano;
     }
 
     public int getIdCargo() {
-        return idcargo;
+        return idCargo;
     }
 
     public void setIdCargo(int idCargo) {
-        this.idcargo = idCargo;
+        this.idCargo = idCargo;
     }
 
     public String getIntencionVoto() {
-        return intencionvoto;
+        return intencionVoto;
     }
 
     public void setIntencionVoto(String intencionVoto) {
-        this.intencionvoto = intencionVoto;
+        this.intencionVoto = intencionVoto;
     }
 
     public int getIdCandidato() {
-        return idcandidato;
+        return idCandidato;
     }
 
     public void setIdCandidato(int idCandidato) {
-        this.idcandidato = idCandidato;
+        this.idCandidato = idCandidato;
     }
 
     public String getNombreCargo() {
@@ -97,23 +97,5 @@ public class CiudadanoIntencion {
 
     public void setPromovido(String promovido) {
         this.promovido = promovido;
-    }
-
-    public static List<CiudadanoIntencion> resulsetToIntencionCiudadano(ResultSet resultSet) {
-        ResulSetMapping<CiudadanoIntencion> mapping = new ResulSetMapping<>();
-        CiudadanoIntencion ciudadanoIntencion = new CiudadanoIntencion();
-        try {
-            if(!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToIntencionCiudadano: ",e);
-            return null;
-        }
-        List<CiudadanoIntencion> ciudadanoIntencionList = mapping.resulsetConvert(ciudadanoIntencion,resultSet);
-        if(ciudadanoIntencionList == null || ciudadanoIntencionList.isEmpty()) {
-            return null;
-        }
-        return ciudadanoIntencionList;
     }
 }

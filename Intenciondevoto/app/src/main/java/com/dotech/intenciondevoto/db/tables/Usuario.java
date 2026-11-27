@@ -6,16 +6,10 @@ import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
 import java.io.Serializable;
-import java.sql.ResultSet;
-import java.util.List;
 
 /**
  * Clase donde se crean las tablas de la base de datos interna del celular
  * con ormlite.
- * Solo encapsule las variables de forma privada si estas se usan en la base de datos del servidor postgresql
- * porque la funcion @{@link Usuario#resulsetToUsuario(ResultSet)} necesita las variables privadas para hacer
- * el proceso de convertir el resulset del objeto que se obtiene de base de datos a la clase que se ocupa en ormlite
- * Si ocupa agregar una columna que solo existira en la base de datos de sqlite, encapsule la variable con protected.
  */
 @DatabaseTable(tableName = "ctUsuario")
 public class Usuario implements Serializable {
@@ -37,13 +31,13 @@ public class Usuario implements Serializable {
     private String coordinadorapellido;
     @DatabaseField()
     private int distrito;
-    @DatabaseField()
-    private int estadoid;
-    @DatabaseField()
-    private int municipioid;
+    @DatabaseField(columnName = "estadoid")
+    private int estadoId;
+    @DatabaseField(columnName = "municipioid")
+    private int municipioId;
 
-    @DatabaseField(canBeNull = false)
-    private boolean isadmin;
+    @DatabaseField(canBeNull = false, columnName = "isadmin")
+    private boolean isAdmin;
 
     public int getId() {
         return id;
@@ -76,17 +70,6 @@ public class Usuario implements Serializable {
 
     public int getDistrito() {
         return distrito;
-    }
-
-
-    public static Usuario resulsetToUsuario(ResultSet resultSet) {
-        ResulSetMapping<Usuario> mapping = new ResulSetMapping<>();
-        Usuario usuario = new Usuario();
-        List<Usuario> usuarioList = mapping.resulsetConvert(usuario,resultSet);
-        if(usuarioList == null || usuarioList.isEmpty()) {
-            return null;
-        }
-        return usuarioList.get(0);
     }
 
     public void setId(int id) {
@@ -123,27 +106,27 @@ public class Usuario implements Serializable {
     }
 
     public int getEstadoId() {
-        return estadoid;
+        return estadoId;
     }
 
     public void setEstadoId(int estadoId) {
-        this.estadoid = estadoId;
+        this.estadoId = estadoId;
     }
 
     public int getMunicipioId() {
-        return municipioid;
+        return municipioId;
     }
 
     public void setMunicipioId(int municipioId) {
-        this.municipioid = municipioId;
+        this.municipioId = municipioId;
     }
 
     public boolean getIsadmin() {
-        return isadmin;
+        return isAdmin;
     }
 
     public void setIsadmin(boolean isadmin) {
-        this.isadmin = isadmin;
+        this.isAdmin = isadmin;
     }
 
     @NonNull

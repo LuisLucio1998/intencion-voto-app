@@ -20,14 +20,14 @@ public class Candidato {
     private int year;
     @DatabaseField()
     private String nombre;
-    @DatabaseField()
-    private int idpartido;
-    @DatabaseField()
-    private int idmunicipio;
-    @DatabaseField()
-    private int idestado;
-    @DatabaseField()
-    private int idcargo;
+    @DatabaseField(columnName = "idpartido")
+    private int idPartido;
+    @DatabaseField(columnName = "idmunicipio")
+    private int idMunicipio;
+    @DatabaseField(columnName = "idestado")
+    private int idEstado;
+    @DatabaseField(columnName = "idcargo")
+    private int idCargo;
 
     @DatabaseField()
     private int distrito;
@@ -45,40 +45,22 @@ public class Candidato {
     }
 
     public int getIdPartido() {
-        return idpartido;
+        return idPartido;
     }
 
     public int getIdMunicipio() {
-        return idmunicipio;
+        return idMunicipio;
     }
 
     public int getIdEstado() {
-        return idestado;
+        return idEstado;
     }
 
     public int getIdCargo() {
-        return idcargo;
+        return idCargo;
     }
 
     public int getDistrito() {
         return distrito;
-    }
-
-    public static List<Candidato> resulsetToCandidato(ResultSet resultSet) {
-        ResulSetMapping<Candidato> mapping = new ResulSetMapping<>();
-        Candidato candidato = new Candidato();
-        try {
-            if (!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToCandidato: ", e);
-            return null;
-        }
-        List<Candidato> candidatoList = mapping.resulsetConvert(candidato, resultSet);
-        if (candidatoList == null || candidatoList.isEmpty()) {
-            return null;
-        }
-        return candidatoList;
     }
 }

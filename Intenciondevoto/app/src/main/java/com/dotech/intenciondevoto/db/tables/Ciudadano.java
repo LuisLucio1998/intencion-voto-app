@@ -157,22 +157,4 @@ public class Ciudadano implements Serializable {
     public void setFecha(Date fecha) {
         this.fecha = fecha;
     }
-
-    public static List<Ciudadano> resulsetToCiudadano(ResultSet resultSet) {
-        ResulSetMapping<Ciudadano> mapping = new ResulSetMapping<>();
-        Ciudadano ciudadano = new Ciudadano();
-        try {
-            if(!resultSet.isBeforeFirst()) {
-                return new ArrayList<>();
-            }
-        } catch (SQLException e) {
-            Log.d(TAG, "resulsetToCiudadano: ",e);
-            return null;
-        }
-        List<Ciudadano> ciudadanoList = mapping.resulsetConvert(ciudadano,resultSet);
-        if(ciudadanoList == null || ciudadanoList.isEmpty()) {
-            return null;
-        }
-        return ciudadanoList;
-    }
 }

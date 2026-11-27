@@ -17,6 +17,7 @@ import com.dotech.intenciondevoto.components.CompontentResource;
 import com.dotech.intenciondevoto.db.serviceimpl.CandidatoServiceImpl;
 import com.dotech.intenciondevoto.db.tables.Candidato;
 import com.dotech.intenciondevoto.db.tables.Usuario;
+import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.utils.Common;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -37,6 +38,8 @@ public class AddUserCandidatosActivity extends AppCompatActivity {
     private Button btnEnviarAddUser;
 
     private final HashMap<Integer, Integer> candHashMap = new HashMap<>();
+
+    String msgError = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,9 +105,8 @@ public class AddUserCandidatosActivity extends AppCompatActivity {
         Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
             QueryRequest request = new QueryRequest();
-            boolean resp = request.createNewUser(usuario, candHashMap);
-            request.cerrarConexion();
-            if (resp) {
+            NetworkResult<String> resp = request.createNewUser(usuario, candHashMap);
+            if (resp.isSuccess()) {
                 handler.post(() -> {
                     hideDialog();
                     btnEnviarAddUser.setEnabled(false);
@@ -116,10 +118,14 @@ public class AddUserCandidatosActivity extends AppCompatActivity {
                             });
                 });
             } else {
-                String errorReq = request.getLastError();
+                if (resp.getStatusCode() == 409) {
+                    msgError = "El teléfono ya está registrado en el sistema";
+                } else {
+                    msgError = "Error al crear usuario: " + resp.getError();
+                }
                 handler.post(() -> {
                     hideDialog();
-                    Common.createAlertDialog(this, "Aviso", "Hubo un error al insertar el usuario: " + errorReq);
+                    Common.createAlertDialog(this, "Aviso", msgError);
                 });
             }
         });

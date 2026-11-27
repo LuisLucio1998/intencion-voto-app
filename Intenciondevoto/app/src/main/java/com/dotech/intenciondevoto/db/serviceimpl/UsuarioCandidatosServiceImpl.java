@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.dotech.intenciondevoto.db.tables.UsuarioCandidatos;
+import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.Where;
 
@@ -19,7 +20,7 @@ public class UsuarioCandidatosServiceImpl extends DBServiceImpl<UsuarioCandidato
     public UsuarioCandidatos getIdCandidatoByIdCargo(int idCargo) {
         try {
             QueryBuilder<UsuarioCandidatos, ?> qb = daoImpl.getDao().queryBuilder();
-            Where<UsuarioCandidatos, ?> where = qb.selectColumns("candidatoid", "nombrecandidato").where();
+            Where<UsuarioCandidatos, ?> where = qb.selectColumns("idCandidato", "nombrecandidato").where();
             where.eq("idcargo", idCargo);
             List<UsuarioCandidatos> cand = qb.query();
             if(cand != null && !cand.isEmpty()) {
@@ -27,8 +28,8 @@ public class UsuarioCandidatosServiceImpl extends DBServiceImpl<UsuarioCandidato
             }
             return null;
         } catch (SQLException e) {
-            Log.d(TAG, "getIdCiudadanos: ", e);
-            lasterror = "No se pudo obtener las viviendas: " + e.getMessage();
+            Common.logInfo(TAG, "getIdCiudadanos: ", e);
+            saveLastErrorDB("No se pudo obtener las viviendas: " + e.getMessage());
             return null;
         }
     }
@@ -43,8 +44,8 @@ public class UsuarioCandidatosServiceImpl extends DBServiceImpl<UsuarioCandidato
             }
             return null;
         } catch (SQLException e) {
-            Log.d(TAG, "getIdCiudadanos: ", e);
-            lasterror = "No se pudo obtener las viviendas: " + e.getMessage();
+            Common.logInfo(TAG, "getIdCiudadanos: ", e);
+            saveLastErrorDB("No se pudo obtener las viviendas: " + e.getMessage());
             return null;
         }
     }

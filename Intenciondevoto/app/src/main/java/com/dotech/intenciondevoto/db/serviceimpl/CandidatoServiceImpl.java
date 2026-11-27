@@ -6,6 +6,7 @@ import android.util.Log;
 import com.dotech.intenciondevoto.db.service.IPartidoService;
 import com.dotech.intenciondevoto.db.tables.Candidato;
 import com.dotech.intenciondevoto.db.tables.Partido;
+import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.Where;
 
@@ -24,8 +25,8 @@ public class CandidatoServiceImpl extends DBServiceImpl<Candidato> {
             where.eq("idcargo", idCargo);
             return qb.query();
         } catch (SQLException e) {
-            Log.d(TAG, "getCandidatosByIdCargo: ", e);
-            lasterror = "No se pudo obtener este valor: " + e.getMessage();
+            Common.logInfo(TAG, "getCandidatosByIdCargo: " + e.getMessage());
+            saveLastErrorDB("No se pudo obtener este valor: " + e.getMessage());
             return null;
         }
     }
@@ -34,12 +35,13 @@ public class CandidatoServiceImpl extends DBServiceImpl<Candidato> {
         try {
             QueryBuilder<Candidato, ?> qb = daoImpl.getDao().queryBuilder();
             Where<Candidato, ?> where = qb.where();
-            where.eq("idcargo", idCargo);
+            where.eq("idca" +
+                    "rgo", idCargo);
             where.and().not().eq("idcandidato", idCandidatoPrincipal);
             return qb.query();
         } catch (SQLException e) {
-            Log.d(TAG, "getCandidatosByIdCargo: ", e);
-            lasterror = "No se pudo obtener este valor: " + e.getMessage();
+            Common.logInfo(TAG, "getCandidatosByIdCargo: " + e.getMessage());
+            saveLastErrorDB("No se pudo obtener este valor: " + e.getMessage());
             return null;
         }
     }

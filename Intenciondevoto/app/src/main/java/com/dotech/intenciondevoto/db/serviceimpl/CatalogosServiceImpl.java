@@ -1,23 +1,8 @@
 package com.dotech.intenciondevoto.db.serviceimpl;
 
-import static com.dotech.intenciondevoto.db.serviceimpl.DBServiceImpl.DATABASE_NAME;
-import static com.dotech.intenciondevoto.db.serviceimpl.DBServiceImpl.DB_VERSION;
-
 import android.content.Context;
 
-import com.dotech.intenciondevoto.db.DaoImpl;
-import com.dotech.intenciondevoto.db.DbHelper;
 import com.dotech.intenciondevoto.db.service.ICatalogosService;
-import com.dotech.intenciondevoto.db.tables.Candidato;
-import com.dotech.intenciondevoto.db.tables.Cargo;
-import com.dotech.intenciondevoto.db.tables.Distrito;
-import com.dotech.intenciondevoto.db.tables.Estado;
-import com.dotech.intenciondevoto.db.tables.Municipio;
-import com.dotech.intenciondevoto.db.tables.Parametros;
-import com.dotech.intenciondevoto.db.tables.Partido;
-import com.dotech.intenciondevoto.db.tables.SegmentoCategorias;
-
-import java.util.List;
 
 /**
  * Service que integra catalogos, los cuales serian:

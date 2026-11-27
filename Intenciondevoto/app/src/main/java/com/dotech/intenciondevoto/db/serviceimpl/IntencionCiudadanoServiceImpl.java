@@ -5,6 +5,7 @@ import android.util.Log;
 
 import com.dotech.intenciondevoto.RegistroCiudadanoActivity;
 import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
+import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.UpdateBuilder;
 import com.j256.ormlite.stmt.Where;
@@ -23,8 +24,8 @@ public class IntencionCiudadanoServiceImpl extends DBServiceImpl<CiudadanoIntenc
             where.eq("idciudadano", idCiudadano);
             return qb.query();
         } catch (SQLException e) {
-            Log.d(TAG, "getIntencionCiudanoByIdCiudadano: ", e);
-            lasterror = "No se pudo obtener este valor: " + e.getMessage();
+            Common.logInfo(TAG, "getIntencionCiudanoByIdCiudadano: ", e);
+            saveLastErrorDB("No se pudo obtener este valor: " + e.getMessage());
             return null;
         }
     }
@@ -42,8 +43,8 @@ public class IntencionCiudadanoServiceImpl extends DBServiceImpl<CiudadanoIntenc
             }
             return true;
         } catch (SQLException e) {
-            Log.d(TAG, "setViviendaSync: ", e);
-            lasterror = "No se pudo guardar el estatus de sincronizacion en esta vivienda: " + e.getMessage();
+            Common.logInfo(TAG, "setViviendaSync: ", e);
+            saveLastErrorDB("No se pudo guardar el estatus de sincronizacion en esta vivienda: " + e.getMessage());
             return false;
         }
     }

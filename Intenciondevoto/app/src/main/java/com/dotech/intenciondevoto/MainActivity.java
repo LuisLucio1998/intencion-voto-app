@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -25,6 +26,8 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
     public static final int REQUEST_CODE = 100;
+
+    public static final String TAG = MainActivity.class.getName();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,7 +62,6 @@ public class MainActivity extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
-    String err = null;
 
     private void checkUserLogged() {
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -67,40 +69,27 @@ public class MainActivity extends AppCompatActivity {
         executor.execute(() -> {
             // primero hacemos un ping a la base de datos desde el celular para ver si hay conexion
             QueryRequest request = new QueryRequest();
-            try {
-                if (request.isNotConnected()) {
-                    err = "Hubo un error al conectar la app con el servidor, intente de nuevo más tarde.";
-                }
-            } catch (Exception e) {
-                err = "Hubo un error al conectar la app con el servidor, intente de nuevo más tarde. Error: " + e.getMessage();
-            }
-            if (err != null) {
-                handler.post(() -> {
-                    MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(this, "Aviso", err);
-                    builder.setCancelable(false).setPositiveButton("OK", (dialogInterface, i) -> finish()).show();
-                });
-                request.cerrarConexion();
-            } else {
-                boolean success = request.syncCatalogos(this);
-                request.cerrarConexion();
-                handler.post(() -> {
-                    if (success) {
-                        ParametrosServiceImpl parametrosService = new ParametrosServiceImpl(this);
-                        if(!parametrosService.checkAppEnabled()) {
-                            deleteAllCredentials(this);
-                            Common.createAlertDialog(this, "Aviso", "La app ya no se puede usar: " + parametrosService.getLastError(), (dialogInterface, i) -> {
-                                finish();
-                            });
-                            return;
-                        }
-                        checkUserData();
-                     } else {
-                        Common.createAlertDialog(this, "Aviso", "Hubo un error al sincronizar los catálogos: " + request.getLastError(), (dialogInterface, i) -> {
+            String msg = request.syncCatalogos(this);
+            handler.post(() -> {
+                if (msg == null) {
+                    ParametrosServiceImpl parametrosService = new ParametrosServiceImpl(this);
+                    if (!parametrosService.checkAppEnabled()) {
+                        deleteAllCredentials(this);
+                        Common.logInfo(TAG, "checkUserLogged: " + parametrosService.getLastErrorDB());
+                        Common.createAlertDialog(this, "Aviso", "La app ya no se puede usar ", (dialogInterface, i) -> {
                             finish();
                         });
+                        return;
                     }
-                });
-            }
+                    checkUserData();
+                } else {
+                    Common.logError(TAG, "checkUserLogged: " + msg);
+                    Common.createAlertDialog(this, "Aviso", "Hubo un error al sincronizar los catálogos.", (dialogInterface, i) -> {
+                        finish();
+                    });
+                }
+            });
+
         });
     }
 

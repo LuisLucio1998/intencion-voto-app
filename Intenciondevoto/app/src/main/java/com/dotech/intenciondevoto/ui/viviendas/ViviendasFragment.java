@@ -38,6 +38,7 @@ import com.dotech.intenciondevoto.db.serviceimpl.UsuarioServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.ViviendaServiceImpl;
 import com.dotech.intenciondevoto.db.tables.Usuario;
 import com.dotech.intenciondevoto.db.tables.Vivienda;
+import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.recyclerviews.AccionClickListener;
 import com.dotech.intenciondevoto.recyclerviews.viviendas.ViviendaRecyclerAdapter;
@@ -107,7 +108,7 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
                 //if (menuItem.getItemId() == R.id.sync) {
-                //    Log.d(TAG, "sync: ");
+                //    Common.logInfo(TAG, "sync: ");
                 //    mViviendasModel.setSyncDataToNetwork(true);
                 //}
                 return false;
@@ -151,6 +152,7 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
         Intent intent = new Intent(requireActivity(), AddViviendaActivity.class);
         someActivityResultLauncher.launch(intent);
     }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -177,23 +179,21 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
         Usuario usuario = GlobalVariables.getUsuario();
         executor.execute(() -> {
             QueryRequest request = new QueryRequest();
-            List<Vivienda> resp = request.getViviendasCiudadanosByUser(usuario.getId(), viviendaService, ciudadanoService, intencionCiudadano);
-            if (resp != null) {
+            NetworkResult<List<Vivienda>> resp = request.getViviendasCiudadanosByUser(usuario.getId(), viviendaService, ciudadanoService, intencionCiudadano);
+            if (resp.isSuccess()) {
                 handler.post(() -> {
-                    mViviendasModel.addMutableData(resp);
+                    mViviendasModel.addMutableData(resp.getData());
                     hideDialog();
                     mViviendasModel.setSyncDataToNetwork(false);
                     txtCiudadanos.setText(getString(R.string.total_de_ciudadanos, viviendaService.getNumeroCiudadanos()));
 
                 });
             } else {
-                String errorReq = request.getLastError();
                 handler.post(() -> {
-                    Common.createAlertDialog(requireContext(), "Aviso", "Hubo un error en el request " + errorReq);
+                    Common.createAlertDialog(requireContext(), "Aviso", resp.getError());
                     hideDialog();
                 });
             }
-            request.cerrarConexion();
         });
     }
 

@@ -52,7 +52,8 @@ import java.util.stream.Collectors;
 public class QueryRequest {
     private static final String TAG = QueryRequest.class.getName();
     // Cambia localhost por 10.0.2.2 si usas el emulador de Android
-    public static String urlBase = "http://10.0.2.2:3000";
+    //public static String urlBase = "http://10.0.2.2:3000";
+    public static final String urlBase = "https://intencion-voto-backend-production.up.railway.app";
     // Tiempos en milisegundos (15 segundos es un estándar balanceado)
     private static final int CONNECT_TIMEOUT = 15000;
     private static final int READ_TIMEOUT = 15000;
@@ -299,7 +300,7 @@ public class QueryRequest {
         return performGetRequest("/api/catalogos/data/parametros", Parametros.class);
     }
 
-    private NetworkResult<List<SegmentoCategorias>> syncSegmentos(int year) {
+    public NetworkResult<List<SegmentoCategorias>> syncSegmentos(int year) {
         return performGetRequest("/api/catalogos/data/segmentos?id=" + year, SegmentoCategorias.class);
     }
 
@@ -624,5 +625,10 @@ public class QueryRequest {
             }
             return "No se pudo insertar el registro: " + result.getError();
         }
+    }
+
+    public NetworkResult<SegmentoCategorias> saveSegmento(String jsonBody) {
+        return performPostObjectRequest("/api/catalogos/create_segmento", jsonBody,SegmentoCategorias.class);
+
     }
 }

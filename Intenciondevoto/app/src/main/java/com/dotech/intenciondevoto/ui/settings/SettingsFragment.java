@@ -10,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -17,6 +18,7 @@ import androidx.fragment.app.Fragment;
 import com.dotech.intenciondevoto.AddCandidatosActivity;
 import com.dotech.intenciondevoto.MainActivity;
 import com.dotech.intenciondevoto.R;
+import com.dotech.intenciondevoto.SegmentosActivity;
 import com.dotech.intenciondevoto.databinding.FragmentSettingsBinding;
 import com.dotech.intenciondevoto.db.tables.Usuario;
 import com.dotech.intenciondevoto.utils.Common;
@@ -27,7 +29,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class SettingsFragment extends Fragment {
 
     private FragmentSettingsBinding binding;
-    private Button btnAddCandidatos;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -46,12 +47,20 @@ public class SettingsFragment extends Fragment {
                 startActivity(intent);
             }).setNegativeButton(getString(R.string.no), (dialogInterface, i) -> {}).show();
         });
-        btnAddCandidatos = binding.btnAddCandidatos;
+        LinearLayout btnAddCandidatos = binding.btnAddCandidatos;
         Usuario usuario = GlobalVariables.getUsuario();
         btnAddCandidatos.setVisibility(usuario.getIsadmin() ? VISIBLE : GONE);
         btnAddCandidatos.setOnClickListener(v -> {
             if(usuario.getIsadmin()) {
                 Intent intent = new Intent(requireActivity(), AddCandidatosActivity.class);
+                startActivity(intent);
+            }
+        });
+        LinearLayout btnAddSegmentos = binding.btnAddSegmentos;
+        btnAddSegmentos.setVisibility(usuario.getIsadmin() ? VISIBLE : GONE);
+        btnAddSegmentos.setOnClickListener(v -> {
+            if(usuario.getIsadmin()) {
+                Intent intent = new Intent(requireActivity(), SegmentosActivity.class);
                 startActivity(intent);
             }
         });

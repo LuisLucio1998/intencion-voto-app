@@ -2,6 +2,7 @@ package com.dotech.intenciondevoto.recyclerviews.listado_ciudadano;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Color;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,7 +17,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.dotech.intenciondevoto.R;
 import com.dotech.intenciondevoto.recyclerviews.AccionClickListener;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.imageview.ShapeableImageView;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,23 +44,28 @@ public class ListCiudadanoRecyclerAdapter extends RecyclerView.Adapter<ListCiuda
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        private final ConstraintLayout constraintLayout;
+        private final MaterialCardView materialCardView;
         private final TextView txtNombre;
         private final TextView txtGenero;
         private final TextView txtTel;
         private final TextView txtIne;
         private final TextView txtEmail;
+        private final TextView txtAvatarInitials;
         private final LinearLayout lnIntenciones;
 
-        public ViewHolder(ConstraintLayout constraintLayout) {
-            super(constraintLayout);
-            this.constraintLayout = constraintLayout;
-            txtNombre = constraintLayout.findViewById(R.id.txtNombre);
-            txtGenero = constraintLayout.findViewById(R.id.txtGenero);
-            txtTel = constraintLayout.findViewById(R.id.txtTel);
-            txtIne = constraintLayout.findViewById(R.id.txtIne);
-            txtEmail = constraintLayout.findViewById(R.id.txtEmail);
-            lnIntenciones = constraintLayout.findViewById(R.id.lnIntenciones);
+        private final ShapeableImageView imgAvatar;
+
+        public ViewHolder(MaterialCardView materialCardView) {
+            super(materialCardView);
+            this.materialCardView = materialCardView;
+            txtNombre = materialCardView.findViewById(R.id.txtNombre);
+            txtGenero = materialCardView.findViewById(R.id.txtGenero);
+            txtTel = materialCardView.findViewById(R.id.txtTel);
+            txtIne = materialCardView.findViewById(R.id.txtIne);
+            txtEmail = materialCardView.findViewById(R.id.txtEmail);
+            lnIntenciones = materialCardView.findViewById(R.id.lnIntenciones);
+            txtAvatarInitials = materialCardView.findViewById(R.id.txtAvatarInitials);
+            imgAvatar = materialCardView.findViewById(R.id.imgAvatar);
         }
     }
 
@@ -70,7 +80,7 @@ public class ListCiudadanoRecyclerAdapter extends RecyclerView.Adapter<ListCiuda
     public ViewHolder onCreateViewHolder(ViewGroup parent,
                                          int viewType) {
         // Creamos una nueva vista
-        ConstraintLayout v = (ConstraintLayout) LayoutInflater.from(parent.getContext())
+        MaterialCardView v = (MaterialCardView) LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_listado_ciudadano, parent, false);
         // Aquí podemos definir tamaños, márgenes, paddings, etc
         return new ViewHolder(v);
@@ -81,45 +91,84 @@ public class ListCiudadanoRecyclerAdapter extends RecyclerView.Adapter<ListCiuda
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CiudadanoItem item = mDataSet.get(position);
         holder.txtNombre.setText(String.format("%s %s", item.getNombre(), item.getApellido()));
-        holder.txtGenero.setText(item.getSexo() +" / " + item.getEdad() + " años");
+        holder.txtGenero.setText(item.getSexo() + " / " + item.getEdad() + " años");
         holder.txtTel.setText("Tel: " + item.getTelefono());
         holder.txtIne.setText("INE: " + item.getIne());
         holder.txtEmail.setText(item.getCorreoelectronico());
         holder.lnIntenciones.removeAllViews();
-        LinearLayout tmp = new LinearLayout(context);
-        tmp.setId(View.generateViewId());
-        tmp.setOrientation(LinearLayout.HORIZONTAL);
-        tmp.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        int maxLine = 2;
-        tmp.setWeightSum(maxLine);
-        int j = 1;
-        for (CiudadanoItem.IntencionItem intencion : item.getIntencionesVotos()) {
-            String promText = "";
-            if(intencion.getIntencionVoto().equals("Si")) {
-                promText = (intencion.isPromovido() ? "(Prom)": "(No Prom)");
+
+        String nombre = item.getNombre();
+        String[] palabras = nombre.split(" ");
+        StringBuilder iniciales = new StringBuilder();
+
+        for (int i = 0; i < Math.min(palabras.length, 2); i++) {
+            if (!palabras[i].isEmpty()) {
+                iniciales.append(palabras[i].charAt(0));
             }
-            TextView textView = createLabel(String.format(Locale.getDefault(), "%s: %s %s", intencion.getCargo(), intencion.getIntencionVoto(), promText));
-            if(intencion.isPromovido()) {
-                textView.setTextColor(ContextCompat.getColor(context, R.color.yellow));
-            }
-            tmp.addView(textView);
-            if (j == maxLine) {
-                holder.lnIntenciones.addView(tmp);
-                tmp = new LinearLayout(context);
-                tmp.setId(View.generateViewId());
-                tmp.setOrientation(LinearLayout.HORIZONTAL);
-                tmp.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                tmp.setWeightSum(maxLine);
-                j = 0;
-            }
-            j++;
         }
-        if (j != 0) {
-            holder.lnIntenciones.addView(tmp);
+        holder.txtAvatarInitials.setText(iniciales.toString().toUpperCase());
+        // Color consistente
+        String[] colores = new String[]{"#FF5722", "#E91E63", "#9C27B0", "#673AB7", "#3F51B5", "#2196F3", "#009688"};
+        int colorIndex = Math.abs(nombre.hashCode()) % colores.length;
+        holder.imgAvatar.setBackgroundColor(Color.parseColor(colores[colorIndex]));
+        // en esta parte se hace los procesos
+        // Limpiar contenedor previo
+        holder.lnIntenciones.removeAllViews();
+        List<CiudadanoItem.IntencionItem> intenciones = new ArrayList<>(Arrays.asList(item.getIntencionesVotos()));
+        if (!intenciones.isEmpty()) {
+            LinearLayout row = null;
+            int itemsPerRow = 2;
+            for (int i = 0; i < intenciones.size(); i++) {
+                // Crear una nueva fila cada 2 elementos
+                if (i % itemsPerRow == 0) {
+                    row = new LinearLayout(context);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setLayoutParams(new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+                    holder.lnIntenciones.addView(row);
+                }
+                CiudadanoItem.IntencionItem data = intenciones.get(i);
+                View tag = createIntentionTag(data.getCargo(), data.getIntencionVoto(), data.isPromovido());
+                row.addView(tag);
+            }
+            holder.materialCardView.setOnClickListener(view -> clickListener.onClickAction(item));
         }
-        holder.constraintLayout.setOnClickListener(view -> clickListener.onClickAction(item));
     }
 
+    @NonNull
+    private View createIntentionTag(String cargo, String voto, boolean isPromovido) {
+        // Contenedor de la etiqueta (Parecido a un Chip)
+        TextView textView = new TextView(new ContextThemeWrapper(context, R.style.template_chip_intencion));
+
+        // Configuración de texto: "Cargo: Voto"
+        String status = isPromovido ? " ★" : "";
+        textView.setText(String.format(Locale.getDefault(), "%s: %s %s",cargo,voto,status));
+
+        // Diseño visual de la etiqueta
+        textView.setPadding(24, 8, 24, 8);
+        textView.setGravity(android.view.Gravity.CENTER);
+
+        // Layout Params con margen entre etiquetas
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        params.setMargins(8, 8, 8, 8);
+        textView.setLayoutParams(params);
+        // Colores según el voto
+        if (voto.equalsIgnoreCase("Si")) {
+            textView.setBackgroundResource(R.drawable.bd_tag_success); // Crear este drawable
+        } else {
+            textView.setBackgroundResource(R.drawable.bd_tag_neutral); // Crear este drawable
+            textView.setTextColor(Color.DKGRAY);
+        }
+
+        // Resaltar si es promovido
+        if (isPromovido) {
+            textView.setTypeface(textView.getTypeface(), android.graphics.Typeface.BOLD);
+            // Opcional: borde dorado o icono
+        }
+
+        return textView;
+    }
 
     // Método que define la cantidad de elementos del RecyclerView
     // Puede ser más complejo (por ejem, si implementamos filtros o búsquedas)

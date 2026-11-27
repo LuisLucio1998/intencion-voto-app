@@ -32,4 +32,16 @@ public class SegmentoCategorias {
     public int getYear() {
         return year;
     }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public void setYear(int year) {
+        this.year = year;
+    }
 }

@@ -57,6 +57,10 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <style name="template_chip_intencion" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">14sp</item>
+    </style>
     <style name="Base.Theme.AppMovil.textviews" parent="Widget.AppCompat.TextView">
         <item name="android:gravity">center_vertical</item>
         <item name="android:textSize">24sp</item>

@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.dotech.intenciondevoto.AddCandidatosActivity;
+import com.dotech.intenciondevoto.LoginActivity;
 import com.dotech.intenciondevoto.MainActivity;
 import com.dotech.intenciondevoto.R;
 import com.dotech.intenciondevoto.SegmentosActivity;
@@ -41,10 +42,10 @@ public class SettingsFragment extends Fragment {
             builder.setPositiveButton(getString(R.string.si), (dialogInterface, i) -> {
                 // al ir a iniciar sesion, se borrara el usuario registrado
                 Common.deleteAllCredentials(requireContext());
+                GlobalVariables.setUsuario(null);
+                Intent intent = new Intent(requireContext(), LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);                startActivity(intent);
                 requireActivity().finish();
-                Intent intent = new Intent(requireContext(), MainActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                startActivity(intent);
             }).setNegativeButton(getString(R.string.no), (dialogInterface, i) -> {}).show();
         });
         LinearLayout btnAddCandidatos = binding.btnAddCandidatos;

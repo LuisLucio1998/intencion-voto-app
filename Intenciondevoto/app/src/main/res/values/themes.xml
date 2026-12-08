@@ -5,9 +5,9 @@
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryDark">@color/primaryDark</item>
         <item name="actionBarStyle">@style/Base.Theme.IntencionDeVoto.ActionBar</item>
-        <item name="android:statusBarColor">@color/white</item>
-        <item name="android:textColorSecondary">@color/white</item>
-        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:statusBarColor">@color/background_gray</item>
+        <item name="android:textColorSecondary">@color/secondary</item>
+        <item name="android:textColorPrimary">@color/primaryDark</item>
 
         <item name="android:windowLightStatusBar">true</item>
 
@@ -32,7 +32,8 @@
 
         <!--This line changes the color of icons in toolbar (back, overflow menu icons)-->
         <item name="android:textColorSecondary">@color/white</item>
-        <item name="actionBarStyle">@style/Base.Theme.IntencionDeVoto.DarkActionBar.ActionBarStyle</item>
+        <item name="actionBarStyle">@style/Base.Theme.IntencionDeVoto.DarkActionBar.ActionBarStyle
+        </item>
         <item name="android:statusBarColor">@color/primary</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:iconTint">@color/white</item>
@@ -58,9 +59,10 @@
     </style>
 
     <style name="template_chip_intencion" parent="Widget.MaterialComponents.TextView">
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">#166534</item>
         <item name="android:textSize">14sp</item>
     </style>
+
     <style name="Base.Theme.AppMovil.textviews" parent="Widget.AppCompat.TextView">
         <item name="android:gravity">center_vertical</item>
         <item name="android:textSize">24sp</item>
@@ -75,5 +77,29 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <!-- Fondo del splash (puede ser el color de tu login) -->
+        <item name="windowSplashScreenBackground">#F8F9FA</item>
+        <!-- Tu icono (preferiblemente un vector) -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <!-- Tema al que cambiará cuando termine la carga -->
+        <item name="postSplashScreenTheme">@style/Theme.IntencionDeVoto</item>
+    </style>
+
+    <style name="App.CustomIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <!-- Cambia el color del fondo redondeado -->
+        <item name="android:color">#E3F2FD</item>
+    </style>
+
+    <!-- Estilo personalizado para el buscador -->
+    <style name="CustomSearchViewStyle" parent="Widget.AppCompat.SearchView">
+        <!-- Color del texto que escribe el usuario -->
+        <item name="android:editTextColor">@color/black</item>
+        <!-- Color del texto de sugerencia (Hint) -->
+        <item name="android:textColorHint">#757575</item>
+        <!-- Color de los iconos (lupa, cerrar, etc.) -->
+        <item name="controlBackground">@null</item>
     </style>
 </resources>

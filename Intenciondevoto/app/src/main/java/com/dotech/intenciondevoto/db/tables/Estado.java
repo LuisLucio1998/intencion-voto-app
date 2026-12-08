@@ -1,18 +1,9 @@
 package com.dotech.intenciondevoto.db.tables;
 
-import android.util.Log;
+import androidx.annotation.NonNull;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonIOException;
-import com.google.gson.JsonSyntaxException;
-import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
-
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 @DatabaseTable(tableName = "ctEstado")
 
@@ -26,6 +17,14 @@ public class Estado {
     @DatabaseField()
     private String clave;
 
+    public Estado() {
+    }
+
+    public Estado(int id, String nombre, String clave) {
+        this.id = id;
+        this.nombre = nombre;
+        this.clave = clave;
+    }
 
     public int getId() {
         return id;
@@ -37,5 +36,11 @@ public class Estado {
 
     public String getClave() {
         return clave;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return nombre;
     }
 }

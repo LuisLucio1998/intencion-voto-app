@@ -1,14 +1,11 @@
 package com.dotech.intenciondevoto.db.tables;
 
-import android.util.Log;
+import androidx.annotation.NonNull;
 
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 @DatabaseTable(tableName = "ctMunicipio")
 
@@ -21,6 +18,16 @@ public class Municipio {
     @DatabaseField()
     private String nombre;
 
+    public Municipio() {
+
+    }
+
+    public Municipio(int id, int idEstado, String nombre) {
+        this.id = id;
+        this.idEstado = idEstado;
+        this.nombre = nombre;
+    }
+
     public int getId() {
         return id;
     }
@@ -30,6 +37,12 @@ public class Municipio {
     }
 
     public String getNombre() {
+        return nombre;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
         return nombre;
     }
 }

@@ -400,13 +400,16 @@ public class QueryRequest {
      * - partido
      * - estado
      *
-     * @param context c
+     * @param context contexto de la aplicación
+     * @param checkLastSincronizacion si se debe verificar si ya se sincronizo hace menos de 6 horas
      * @return catalogos
      */
-    public String syncCatalogos(Context context) {
-        if (!Common.checkLastSincronizacionCatalogos(context)) {
-            Common.logInfo(TAG, "syncCatalogos: ya se sincronizo hace menos de 6 horas");
-            return null; // enviamos null porque ya se sincronizo
+    public String syncCatalogos(Context context, boolean checkLastSincronizacion) {
+        if(checkLastSincronizacion) {
+            if (!Common.checkLastSincronizacionCatalogos(context)) {
+                Common.logInfo(TAG, "syncCatalogos: ya se sincronizo hace menos de 6 horas");
+                return null; // enviamos null porque ya se sincronizo
+            }
         }
         CatalogosServiceImpl catalogosService = new CatalogosServiceImpl(context);
         // cargos

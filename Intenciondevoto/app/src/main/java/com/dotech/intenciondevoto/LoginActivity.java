@@ -41,7 +41,6 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
-        Objects.requireNonNull(getSupportActionBar()).setTitle("Iniciar Sesión");
         service = new UsuarioServiceImpl(this);
         service.deleteAll(); // borramos el usuario en caso de haber
         TextView txtRegistrarUsuario = findViewById(R.id.txtRegistrarUsuario);
@@ -62,7 +61,7 @@ public class LoginActivity extends AppCompatActivity {
         editPassword = layPassword.getEditText();
         txtRegistrarUsuario.setText(content);
         txtRegistrarUsuario.setOnClickListener(view -> {
-            checkUserLogged();
+            userRegistry();
         });
         Button btnLogin = findViewById(R.id.btnLogin);
         btnLogin.setOnClickListener(view -> {
@@ -135,7 +134,7 @@ public class LoginActivity extends AppCompatActivity {
         showPopupProgressSpinner(this, false);
     }
 
-    private void checkUserLogged() {
+    private void userRegistry() {
         if (!checkConnectInternet(this)) {
             Common.createAlertDialog(this, "Aviso", "Se necesita conexión a internet para registrar un usuario");
             return;
@@ -144,7 +143,7 @@ public class LoginActivity extends AppCompatActivity {
         Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
             QueryRequest request = new QueryRequest();
-            String resp = request.syncCatalogos(this);
+            String resp = request.syncCatalogos(this, false);
             handler.post(() -> {
                 if (resp == null) {
                     Intent intent = new Intent(this, AddUserActivity.class);

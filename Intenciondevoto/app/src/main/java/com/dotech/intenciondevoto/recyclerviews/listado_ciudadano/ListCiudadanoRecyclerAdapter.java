@@ -106,10 +106,12 @@ public class ListCiudadanoRecyclerAdapter extends RecyclerView.Adapter<ListCiuda
                 iniciales.append(palabras[i].charAt(0));
             }
         }
-        holder.txtAvatarInitials.setText(iniciales.toString().toUpperCase());
         // Color consistente
-        String[] colores = new String[]{"#FF5722", "#E91E63", "#9C27B0", "#673AB7", "#3F51B5", "#2196F3", "#009688"};
+        String[] coloresText = new String[]{"#1E40AF", "#9D174D", "#92400E", "#3730A3"};
+        String[] colores = new String[]{"#DBEAFE", "#FCE7F3", "#FEF3C7", "#E0E7FF"};
         int colorIndex = Math.abs(nombre.hashCode()) % colores.length;
+        holder.txtAvatarInitials.setText(iniciales.toString().toUpperCase());
+        holder.txtAvatarInitials.setTextColor(Color.parseColor(coloresText[colorIndex]));
         holder.imgAvatar.setBackgroundColor(Color.parseColor(colores[colorIndex]));
         // en esta parte se hace los procesos
         // Limpiar contenedor previo

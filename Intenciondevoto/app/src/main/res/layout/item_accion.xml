@@ -1,72 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:elevation="0dp"
-    app:cardElevation="0dp"
-    app:cardMaxElevation="0dp">
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="8dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:padding="16dp">
 
+        <!-- Icono de ubicación/acción lateral -->
+        <ImageView
+            android:id="@+id/imgLocationIcon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@android:color/transparent"
+            android:padding="8dp"
+            android:src="@drawable/ic_home_black_24dp"
+            app:layout_constraintBottom_toBottomOf="@+id/txtMunEstado"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/design_template_azulEjemplo" />
+
+        <!-- Título: Calle -->
         <TextView
             android:id="@+id/txtCalle"
-            style="@style/Base.Theme.AppMovil.textviews.mediumtextbold"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="16dp"
-            android:text="Hola"
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Calle Principal #123 Calle Principal #123 Calle Principal #123"
+            android:textColor="@color/black"
+            android:textSize="18sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@+id/imgStatus"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/imgLocationIcon"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- Colonia y Código Postal -->
         <TextView
             android:id="@+id/txtColoniaCod"
-            style="@style/Base.Theme.AppMovil.textviews.mediumtextbold"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="TextView"
+            android:layout_marginTop="2dp"
+            android:text="Colonia Centro, CP 12345"
+            android:textColor="#616161"
+            android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="@+id/txtCalle"
             app:layout_constraintStart_toStartOf="@+id/txtCalle"
             app:layout_constraintTop_toBottomOf="@+id/txtCalle" />
 
+        <!-- Municipio y Estado -->
         <TextView
             android:id="@+id/txtMunEstado"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="TextView"
+            android:layout_marginTop="2dp"
+            android:text="Guadalajara, Jalisco"
+            android:textColor="#757575"
+            android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="@+id/txtColoniaCod"
             app:layout_constraintStart_toStartOf="@+id/txtColoniaCod"
             app:layout_constraintTop_toBottomOf="@+id/txtColoniaCod" />
 
+        <!-- Badge de Estatus -->
         <ImageView
             android:id="@+id/imgStatus"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="16dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/baseline_check_circle_24" />
+            app:srcCompat="@drawable/baseline_check_circle_24"
+            app:tint="#4CAF50" />
 
-        <TextView
-            android:id="@+id/txtNumPersonas"
+        <View
+            android:id="@+id/divider"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
-            android:text="TextView"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@+id/txtMunEstado"
-            app:layout_constraintStart_toStartOf="@+id/txtMunEstado"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="#EEEEEE"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/txtMunEstado" />
+
+        <!-- Indicador de número de personas con icono -->
+        <LinearLayout
+            android:id="@+id/layoutPersonas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/divider">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:src="@drawable/ic_group"
+                app:tint="#757575" />
+
+            <TextView
+                android:id="@+id/txtNumPersonas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="15 Personas registradas"
+                android:textColor="#757575"
+                android:textSize="12sp"
+                android:textStyle="italic" />
+        </LinearLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

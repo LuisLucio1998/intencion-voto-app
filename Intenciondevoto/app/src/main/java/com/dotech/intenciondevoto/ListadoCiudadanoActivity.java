@@ -5,6 +5,7 @@ import static com.dotech.intenciondevoto.utils.Common.checkConnectInternet;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -49,6 +50,9 @@ public class ListadoCiudadanoActivity extends AppCompatActivity implements Accio
             startActivity(intent);
             finish();
         });
+        TextView tvTitle = findViewById(R.id.tvTitle);
+        String calle = getIntent().getStringExtra("calle");
+        tvTitle.setText(calle);
     }
 
     private void setRecyclerView(int idVivienda) {
@@ -56,18 +60,25 @@ public class ListadoCiudadanoActivity extends AppCompatActivity implements Accio
         recyclerView.setLayoutManager(linearLayoutManager);
         ListCiudadanoRecyclerAdapter mAdapter = new ListCiudadanoRecyclerAdapter(this, getCiudadanoItems(idVivienda), this);
         recyclerView.setAdapter(mAdapter);
-        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(recyclerView.getContext(),
-                linearLayoutManager.getOrientation());
-        recyclerView.addItemDecoration(dividerItemDecoration);
     }
 
     @NonNull
     private List<CiudadanoItem> getCiudadanoItems(int idVivienda) {
         CiudadanoServiceImpl ciudadanoService = new CiudadanoServiceImpl(this);
-        IntencionCiudadanoServiceImpl intencionCiudadanoService = new IntencionCiudadanoServiceImpl(this);
-        List<CiudadanoIntencion> intCiudadanoList = intencionCiudadanoService.getAll();
+        IntencionCiudadanoServiceImpl intencionService = new IntencionCiudadanoServiceImpl(this);
+        List<Ciudadano> ciudadanos = ciudadanoService.getCiudadanosByIdVivienda(idVivienda);
+        if (ciudadanos.isEmpty()) return new ArrayList<>();
+        List<Integer> idsCiudadanos = new ArrayList<>();
+        for (Ciudadano c : ciudadanos) idsCiudadanos.add(c.getId());
+        List<CiudadanoIntencion> todasLasIntenciones = intencionService.getIntencionesByCiudadanoIds(idsCiudadanos);
+        // 4. Agrupar en memoria usando un Map (ID_Ciudadano -> Lista_de_sus_Intenciones)
+        // Esto evita buscar en listas dentro del bucle
+        java.util.Map<Integer, List<CiudadanoIntencion>> mapIntenciones = new java.util.HashMap<>();
+        for (CiudadanoIntencion ci : todasLasIntenciones) {
+            mapIntenciones.computeIfAbsent(ci.getIdCiudadano(), k -> new ArrayList<>()).add(ci);
+        }
         List<CiudadanoItem> ciudadanoList = new ArrayList<>();
-        for (Ciudadano ciudadano : ciudadanoService.getCiudadanosByIdVivienda(idVivienda)) {
+        for (Ciudadano ciudadano : ciudadanos) {
             CiudadanoItem item = new CiudadanoItem();
             item.setNombre(ciudadano.getNombre());
             item.setApellido(ciudadano.getApellido());
@@ -76,15 +87,23 @@ public class ListadoCiudadanoActivity extends AppCompatActivity implements Accio
             item.setSexo(ciudadano.getSexo());
             item.setCorreoelectronico(ciudadano.getCorreoelectronico());
             item.setTelefono(ciudadano.getTelefono());
-            CiudadanoItem.IntencionItem[] hashMap =
-                    intCiudadanoList.stream()
-                            .filter(ic -> ic.getIdCiudadano() == ciudadano.getId())
-                            .map(ic ->
-                                    new CiudadanoItem.IntencionItem(ic.getNombreCargo(),
-                                            ic.getIntencionVoto(), ic.getPromovido())).toArray(CiudadanoItem.IntencionItem[]::new);
-            item.setIntencionesVotos(hashMap);
             item.setIdCiudadano(ciudadano.getId());
             item.setIdVivienda(idVivienda);
+            List<CiudadanoIntencion> intencionsDelCiudadano = mapIntenciones.getOrDefault(ciudadano.getId(), new ArrayList<>());
+            CiudadanoItem.IntencionItem[] itemsArray;
+            if (intencionsDelCiudadano != null) {
+                itemsArray = intencionsDelCiudadano.stream()
+                        .map(ic -> new CiudadanoItem.IntencionItem(
+                                ic.getNombreCargo(),
+                                ic.getIntencionVoto(),
+                                ic.getPromovido()))
+                        .toArray(CiudadanoItem.IntencionItem[]::new);
+            }
+            else {
+                itemsArray = new CiudadanoItem.IntencionItem[0];
+                Common.logError(ListadoCiudadanoActivity.class.getName(), "setRecyclerView listado: err " + itemsArray.length);
+            }
+            item.setIntencionesVotos(itemsArray);
             ciudadanoList.add(item);
         }
         return ciudadanoList;

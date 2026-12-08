@@ -9,22 +9,17 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.SearchView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.view.MenuProvider;
+import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -59,7 +54,6 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
     private ViviendaServiceImpl viviendaService;
     private CiudadanoServiceImpl ciudadanoService;
     private ViviendasViewModel mViviendasModel;
-    private MenuProvider menuProvider;
     TextView txtCiudadanos;
     ActivityResultLauncher<Intent> someActivityResultLauncher;
     private IntencionCiudadanoServiceImpl intencionCiudadano;
@@ -77,7 +71,6 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
                         Intent data = result.getData();
                         if (data != null) {
                             if (data.getBooleanExtra("syncData", false)) {
-                                txtCiudadanos.setText(getString(R.string.total_de_ciudadanos, viviendaService.getNumeroCiudadanos()));
                                 mViviendasModel.addMutableData(viviendaService.getAll());
                                 mViviendasModel.setSyncDataToNetwork(false);
                             }
@@ -88,33 +81,6 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
         viviendaService = new ViviendaServiceImpl(requireContext());
         ciudadanoService = new CiudadanoServiceImpl(requireContext());
         intencionCiudadano = new IntencionCiudadanoServiceImpl(requireContext());
-        menuProvider = new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                if (!menu.hasVisibleItems()) {  // only inflate if no items
-                    menuInflater.inflate(R.menu.toolbar_menu, menu);
-                    MenuItem search = menu.findItem(R.id.app_bar_search);
-                    SearchView searchView = (SearchView) search.getActionView();
-                    if (searchView != null) {
-                        searchView.setOnCloseListener(() -> {
-                            mViviendasModel.setSyncDataToNetwork(false);
-                            return false;
-                        });
-                        searchView.setOnQueryTextListener(ViviendasFragment.this);
-                    }
-                }
-            }
-
-            @Override
-            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-                //if (menuItem.getItemId() == R.id.sync) {
-                //    Common.logInfo(TAG, "sync: ");
-                //    mViviendasModel.setSyncDataToNetwork(true);
-                //}
-                return false;
-            }
-        };
-        requireActivity().addMenuProvider(menuProvider);
         if (GlobalVariables.getUsuario() == null) {
             UsuarioServiceImpl usuarioService = new UsuarioServiceImpl(requireContext());
             GlobalVariables.setUsuario(usuarioService.getUser());
@@ -123,9 +89,6 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
         recyclerView = binding.recyclerViviendas;
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(requireContext());
         recyclerView.setLayoutManager(linearLayoutManager);
-        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(recyclerView.getContext(),
-                linearLayoutManager.getOrientation());
-        recyclerView.addItemDecoration(dividerItemDecoration);
         FloatingActionButton fabAddRegistro = binding.fabAddRegistro;
         fabAddRegistro.setOnClickListener(view -> openViviendasActivity());
         mViviendasModel = new ViewModelProvider(this, new ViviendaViewModelFactory(viviendaService.getAll(), syncFirst)).get(ViviendasViewModel.class);
@@ -140,7 +103,26 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
                 }
             }
         });
-        txtCiudadanos.setText(getString(R.string.total_de_ciudadanos, viviendaService.getNumeroCiudadanos()));
+        mViviendasModel.getmViviendaList().observe(getViewLifecycleOwner(), viviendaList -> {
+            if (viviendaList != null) {
+                int totalGlobalCiudadanos = 0; // Variable para el acumulado
+                // Actualizar los conteos antes de mandar al RecyclerView
+                for (Vivienda v : viviendaList) {
+                    int personasEnVivienda = ciudadanoService.getCountByVivienda(v.getId());
+                    v.setPersonas(personasEnVivienda);
+                    totalGlobalCiudadanos += personasEnVivienda;
+                }
+                // Actualizamos el TextView con el total real calculado
+                txtCiudadanos.setText(getString(R.string.total_de_ciudadanos, totalGlobalCiudadanos));
+                setRecyclerView(viviendaList);
+            }
+        });
+        SearchView searchView = binding.searchViewViviendas;
+        searchView.setOnCloseListener(() -> {
+            mViviendasModel.setSyncDataToNetwork(false);
+            return false;
+        });
+        searchView.setOnQueryTextListener(ViviendasFragment.this);
         return root;
     }
 
@@ -156,11 +138,11 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        requireActivity().removeMenuProvider(menuProvider);
         binding = null;
     }
 
     private void setRecyclerView(@NonNull List<Vivienda> accionesMenuList) {
+        // Ya no hacemos peek() ni consultas a la DB aquí
         ViviendaRecyclerAdapter mAdapter = new ViviendaRecyclerAdapter(requireContext(), accionesMenuList, this);
         recyclerView.setAdapter(mAdapter);
     }
@@ -169,6 +151,7 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
     public void onClickAction(@NonNull Vivienda viviendaMenu) {
         Intent intent = new Intent(requireActivity(), ListadoCiudadanoActivity.class);
         intent.putExtra("idVivienda", viviendaMenu.getId());
+        intent.putExtra("calle", viviendaMenu.getCalle() + " " + viviendaMenu.getNumero());
         someActivityResultLauncher.launch(intent);
     }
 
@@ -214,10 +197,16 @@ public class ViviendasFragment extends Fragment implements AccionClickListener<V
     public boolean onQueryTextChange(String s) {
         List<Vivienda> viviendaList = mViviendasModel.getmViviendaList().getValue();
         if (viviendaList != null) {
-            setRecyclerView(viviendaList.stream().filter(v -> {
-                String buscar = String.format(Locale.getDefault(), "%s %s %s %s %s %s", v.getCalle(), v.getNumero(), v.getColonia(), v.getCodigopostal(), v.getMunicipio(), v.getEstado());
-                return buscar.toLowerCase().contains(s.toLowerCase());
-            }).collect(Collectors.toList()));
+            List<Vivienda> filtrados = viviendaList.stream()
+                    .filter(v -> {
+                        String buscar = String.format(Locale.getDefault(), "%s %s %s %s",
+                                v.getCalle(), v.getColonia(), v.getMunicipio(), v.getEstado());
+                        return buscar.toLowerCase().contains(s.toLowerCase());
+                    })
+                    .collect(Collectors.toList());
+
+            // Llamamos a setRecyclerView que ahora es ligero (sin DB)
+            setRecyclerView(filtrados);
         }
         return false;
     }

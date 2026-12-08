@@ -3,10 +3,8 @@ package com.dotech.intenciondevoto.db.tables;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
-import java.sql.ResultSet;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
+
 @DatabaseTable(tableName = "ctVivienda")
 
 public class Vivienda {

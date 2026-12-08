@@ -71,9 +71,6 @@ public class CiudadanosFragment extends Fragment implements AccionClickListener<
         recyclerView = binding.listCiudadanos;
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(requireContext());
         recyclerView.setLayoutManager(linearLayoutManager);
-        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(recyclerView.getContext(),
-                linearLayoutManager.getOrientation());
-        recyclerView.addItemDecoration(dividerItemDecoration);
         ciudadanosViewModel = new ViewModelProvider(this,
                 new CiudadanosViewModelFactory(getAllCiudadanoItems(), false)).get(CiudadanosViewModel.class);
 

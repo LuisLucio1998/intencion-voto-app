@@ -1,7 +1,5 @@
 package com.dotech.intenciondevoto;
 
-import static com.dotech.intenciondevoto.utils.Common.showPopupProgressSpinner;
-
 import android.app.Activity;
 import android.content.Intent;
 import android.location.Address;
@@ -9,114 +7,177 @@ import android.location.Geocoder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
-import android.util.Log;
 import android.view.MenuItem;
-import android.widget.LinearLayout;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.ListAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.dotech.intenciondevoto.components.ComponentsViews;
-import com.dotech.intenciondevoto.components.CompontentResource;
+import com.dotech.intenciondevoto.databinding.ActivityRegistroViviendaBinding; // Importante
+import com.dotech.intenciondevoto.db.serviceimpl.EstadoServiceImpl;
+import com.dotech.intenciondevoto.db.serviceimpl.MunicipioServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.ViviendaServiceImpl;
-import com.dotech.intenciondevoto.db.tables.Usuario;
+import com.dotech.intenciondevoto.db.tables.Estado;
+import com.dotech.intenciondevoto.db.tables.Municipio;
 import com.dotech.intenciondevoto.db.tables.Vivienda;
 import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.utils.Common;
 import com.dotech.intenciondevoto.utils.GlobalVariables;
 import com.dotech.intenciondevoto.utils.SingleShotLocationProvider;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
 public class AddViviendaActivity extends AppCompatActivity {
     public static final String TAG = AddViviendaActivity.class.getName();
-    ComponentsViews componentsViews = null;
-    MaterialButton btnRegistroVivienda;
-    Vivienda vivienda = null;
+
+    private ActivityRegistroViviendaBinding binding;
+    private Vivienda vivienda = null;
+
+    // Servicios ORM
+    private EstadoServiceImpl estadoService;
+    private MunicipioServiceImpl municipioService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_registro_vivienda);
-        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
-
-        LinearLayout linearRegistroVivienda = findViewById(R.id.linearRegistroVivienda);
-        componentsViews = new ComponentsViews(this, linearRegistroVivienda);
-        List<CompontentResource<?>> compontentResourceList = new ArrayList<>();
-        compontentResourceList.add(new CompontentResource<>("Calle", 150, InputType.TYPE_CLASS_TEXT, "calle"));
-        compontentResourceList.add(new CompontentResource<>("Número", 10, InputType.TYPE_CLASS_NUMBER, "numero"));
-        compontentResourceList.add(new CompontentResource<>("Colonia", 150, InputType.TYPE_CLASS_TEXT, "colonia"));
-        compontentResourceList.add(new CompontentResource<>("Código Postal", 100, InputType.TYPE_CLASS_NUMBER, "codPostal"));
-        compontentResourceList.add(new CompontentResource<>("Municipio", 150, InputType.TYPE_CLASS_TEXT, "municipio")); // false
-        compontentResourceList.add(new CompontentResource<>("Estado", 150, InputType.TYPE_CLASS_TEXT, "estado", false, "")); // false
-        componentsViews.fillLinearLayout(compontentResourceList);
-        btnRegistroVivienda = findViewById(R.id.btnRegistroVivienda);
-        btnRegistroVivienda.setOnClickListener(view -> {
-            String valor = componentsViews.checkFillInputs();
-            if (valor != null && !valor.isEmpty()) {
-                Common.createAlertDialog(this, "Error", String.format("Llene el campo de %s", valor));
-                return;
+        binding = ActivityRegistroViviendaBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        // Inicializar servicios
+        estadoService = new EstadoServiceImpl(this);
+        municipioService = new MunicipioServiceImpl(this);
+        setupSpinners();
+        binding.btnRegistroVivienda.setOnClickListener(view -> {
+            if (validarCampos()) {
+                vivienda = buildViviendaFromUI();
+                guardarVivienda();
             }
-            vivienda = getVivienda();
-            showDialog();
-            ExecutorService executor = Executors.newSingleThreadExecutor();
-            Handler handler = new Handler(Looper.getMainLooper());
-            executor.execute(() -> {
-                QueryRequest request = new QueryRequest();
-                NetworkResult<Vivienda> viviendaResult = request.addNuevaVivienda(vivienda);
-                if (viviendaResult.isSuccess()) {
-                    vivienda = viviendaResult.getData();
-                    handler.post(() -> {
-                        ViviendaServiceImpl viviendaService = new ViviendaServiceImpl(this);
-                        viviendaService.add(vivienda);
-                        hideDialog();
-                        Common.createAlertDialog(this, "Aviso", "Registro cargado exitosamente", (dialogInterface, i) -> {
-                            Intent intent = new Intent();
-                            intent.putExtra("syncData", true);
-                            setResult(Activity.RESULT_OK, intent);
-                            intent = new Intent(this, RegistroCiudadanoActivity.class);
-                            intent.putExtra("idVivienda", vivienda.getId());
-                            startActivity(intent);
-                            finish();
-                        });
+        });
+    }
+
+    private void setupSpinners() {
+        List<Estado> listaEstados = estadoService.getAll();
+        listaEstados.add(0, new Estado(0, "Seleccione un estado", "NA"));
+
+        // Usamos la lista de objetos Estado directamente
+        ArrayAdapter<Estado> adapterEstado = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, listaEstados);
+        binding.actvEstado.setAdapter(adapterEstado);
+
+        binding.actvEstado.setOnItemClickListener((parent, view, position, id) -> {
+            // Casteamos directamente al objeto Estado
+            Estado seleccionado = (Estado) parent.getItemAtPosition(position);
+            actualizarMunicipios(seleccionado.getId());
+        });
+    }
+
+    private void actualizarMunicipios(int idEstado) {
+        List<Municipio> listaMunicipios;
+        if (idEstado == 0) {
+            listaMunicipios = new ArrayList<>();
+        } else {
+            listaMunicipios = municipioService.getByEstado(idEstado);
+        }
+
+        listaMunicipios.add(0, new Municipio(0, idEstado, "Seleccione un municipio"));
+
+        // Usamos la lista de objetos Municipio directamente
+        ArrayAdapter<Municipio> adapterMun = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, listaMunicipios);
+        binding.actvMunicipio.setAdapter(adapterMun);
+
+        // Mostramos el texto de la opción "Seleccione..."
+        binding.actvMunicipio.setText(listaMunicipios.get(0).toString(), false);
+    }
+    private boolean validarCampos() {
+        boolean isValid = true;
+
+        if (getText(binding.etCalle).isEmpty()) {
+            binding.tilCalle.setError("La calle es requerida");
+            isValid = false;
+        } else binding.tilCalle.setError(null);
+
+        if (getText(binding.etNumero).isEmpty()) {
+            binding.tilNumero.setError("Requerido");
+            isValid = false;
+        } else binding.tilNumero.setError(null);
+
+        // Validación de Spinners (Evitar posición 0)
+        if (binding.actvEstado.getText().toString().equals("Seleccione un estado")) {
+            binding.tilEstado.setError("Seleccione un estado");
+            isValid = false;
+        } else binding.tilEstado.setError(null);
+
+        if (binding.actvMunicipio.getText().toString().equals("Seleccione un municipio")) {
+            binding.tilMunicipio.setError("Seleccione un municipio");
+            isValid = false;
+        } else binding.tilMunicipio.setError(null);
+
+        return isValid;
+    }
+
+    private String getText(android.widget.EditText editText) {
+        return Objects.requireNonNull(editText.getText()).toString().trim();
+    }
+
+    @NonNull
+    private Vivienda buildViviendaFromUI() {
+        Vivienda v = new Vivienda();
+        v.setCalle(getText(binding.etCalle));
+        v.setNumero(getText(binding.etNumero));
+        v.setColonia(getText(binding.etColonia));
+        v.setCodigopostal(getText(binding.etCP));
+        // Guardamos el texto seleccionado en los spinners
+        v.setMunicipio(binding.actvMunicipio.getText().toString());
+        v.setEstado(binding.actvEstado.getText().toString());
+        v.setUsuarioId(GlobalVariables.getUsuario().getId());
+        v.setExternalId(1);
+        v.setSincronizado(true);
+        return v;
+    }
+
+    private void guardarVivienda() {
+        showDialog();
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+
+        executor.execute(() -> {
+            QueryRequest request = new QueryRequest();
+            NetworkResult<Vivienda> result = request.addNuevaVivienda(vivienda);
+
+            handler.post(() -> {
+                hideDialog();
+                if (result.isSuccess()) {
+                    vivienda = result.getData();
+                    ViviendaServiceImpl service = new ViviendaServiceImpl(this);
+                    service.add(vivienda);
+
+                    Common.createAlertDialog(this, "Éxito", "Registro guardado", (d, i) -> {
+                        Intent data = new Intent();
+                        data.putExtra("syncData", true);
+                        setResult(Activity.RESULT_OK, data);
+
+                        Intent intent = new Intent(this, RegistroCiudadanoActivity.class);
+                        intent.putExtra("idVivienda", vivienda.getId());
+                        startActivity(intent);
+                        finish();
                     });
                 } else {
-                    handler.post(() -> {
-                        hideDialog();
-                        Common.createAlertDialog(this, "Aviso", viviendaResult.getError());
-                    });
+                    Common.createAlertDialog(this, "Error", result.getError());
                 }
             });
         });
     }
 
-    @NonNull
-    private Vivienda getVivienda() {
-        Usuario usuario = GlobalVariables.getUsuario();
-        HashMap<String, String> hashMap = componentsViews.getValueInputs();
-        Vivienda vivienda = new Vivienda();
-        vivienda.setCalle(hashMap.get("calle"));
-        vivienda.setCodigopostal(hashMap.get("codPostal"));
-        vivienda.setColonia(hashMap.get("colonia"));
-        vivienda.setEstado(hashMap.get("estado"));
-        vivienda.setUsuarioId(usuario.getId());
-        vivienda.setMunicipio(hashMap.get("municipio"));
-        vivienda.setNumero(hashMap.get("numero"));
-        vivienda.setExternalId(1); // TODO: le ponemos 1 porque ahorita no se porque se usa
-        vivienda.setSincronizado(true);
-        return vivienda;
-    }
 
     @Override
     protected void onPostResume() {
@@ -124,56 +185,64 @@ public class AddViviendaActivity extends AppCompatActivity {
         Common.showPopupProgressSpinner(this, true);
         SingleShotLocationProvider.requestSingleUpdate(this, location -> {
             Common.showPopupProgressSpinner(this, false);
-            List<Address> addresses;
             Geocoder geocoder = new Geocoder(this, Locale.getDefault());
-            TextInputLayout textInputEstado = (TextInputLayout) componentsViews.getViewByTag("estado");
-
             try {
-                addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
-                if (addresses == null || addresses.isEmpty()) {
-                    textInputEstado.setEnabled(true);
-                    return;
-                }
-                Address addr = addresses.get(0);
-                Common.logInfo(TAG, "onCreate: address  " + addr.toString());
-                String address = addr.getThoroughfare();
-                String numberAddress = addr.getSubThoroughfare();
-                String colonia = addr.getSubLocality();
-                String state = addr.getAdminArea();
-                String postalCode = addr.getPostalCode();
-                String municipio = addr.getLocality(); // Only if available else return NULL
-                TextInputLayout textInputCalle = (TextInputLayout) componentsViews.getViewByTag("calle");
-                Objects.requireNonNull(textInputCalle.getEditText()).setText(address);
-                TextInputLayout textInputNumero = (TextInputLayout) componentsViews.getViewByTag("numero");
-                Objects.requireNonNull(textInputNumero.getEditText()).setText(numberAddress);
-                TextInputLayout textInputColonia = (TextInputLayout) componentsViews.getViewByTag("colonia");
-                Objects.requireNonNull(textInputColonia.getEditText()).setText(colonia);
-                TextInputLayout textInputCodPostal = (TextInputLayout) componentsViews.getViewByTag("codPostal");
-                Objects.requireNonNull(textInputCodPostal.getEditText()).setText(postalCode);
-                TextInputLayout textInputMunicipio = (TextInputLayout) componentsViews.getViewByTag("municipio");
-                Objects.requireNonNull(textInputMunicipio.getEditText()).setText(municipio);
-                Objects.requireNonNull(textInputEstado.getEditText()).setText(state);
-            } catch (IOException e) {
-                Common.logError(TAG, "onCreate: e ==> "+ e.getMessage());
-                textInputEstado.setEnabled(true);
+                List<Address> addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    Address addr = addresses.get(0);
+                    binding.etCalle.setText(addr.getThoroughfare());
+                    binding.etNumero.setText(addr.getSubThoroughfare());
+                    binding.etColonia.setText(addr.getSubLocality());
+                    binding.etCP.setText(addr.getPostalCode());
 
+                    // Mapear Nombres de Geocoder a Objetos de Base de Datos
+                    setDropdownValue(binding.actvEstado, addr.getAdminArea());
+                    setDropdownValue(binding.actvMunicipio, addr.getLocality());
+                }
+            } catch (IOException e) {
+                Common.logError(TAG, "Error Geocoder: " + e.getMessage());
             }
         });
     }
 
-    public void hideDialog() {
-        showPopupProgressSpinner(this, false);
-        btnRegistroVivienda.setEnabled(true);
+    private void setDropdownValue(@NonNull AutoCompleteTextView view, String value) {
+        ListAdapter adapter = view.getAdapter();
+        if (adapter == null || value == null) return;
+
+        for (int i = 0; i < adapter.getCount(); i++) {
+            Object item = adapter.getItem(i);
+            // Comparamos el valor del GPS con el toString() del objeto (nombre)
+            if (item.toString().equalsIgnoreCase(value)) {
+                view.setText(item.toString(), false);
+
+                if (view.getId() == binding.actvEstado.getId()) {
+                    // Si es estado, obtenemos el ID del objeto real para filtrar municipios
+                    actualizarMunicipios(((Estado) item).getId());
+                }
+                return;
+            }
+        }
+        view.setText(adapter.getItem(0).toString(), false);
     }
 
+
+
     public void showDialog() {
-        showPopupProgressSpinner(this, true);
-        btnRegistroVivienda.setEnabled(false);
+        Common.showPopupProgressSpinner(this, true);
+        binding.btnRegistroVivienda.setEnabled(false);
+    }
+
+    public void hideDialog() {
+        Common.showPopupProgressSpinner(this, false);
+        binding.btnRegistroVivienda.setEnabled(true);
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        finish();
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
         return super.onOptionsItemSelected(item);
     }
 }

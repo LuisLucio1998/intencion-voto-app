@@ -43,4 +43,12 @@ public class CiudadanoServiceImpl extends DBServiceImpl<Ciudadano> implements IC
             return "";
         }
     }
+
+    public int getCountByVivienda(int idVivienda) {
+        try {
+            return (int) daoImpl.getDao().queryBuilder().where().eq("viviendaid", idVivienda).countOf();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
 }

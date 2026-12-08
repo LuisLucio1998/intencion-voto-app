@@ -17,7 +17,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:screenOrientation="portrait"
         android:supportsRtl="true"
-        android:theme="@style/Base.Theme.IntencionDeVoto.DarkActionBar"
+        android:theme="@style/Base.Theme.IntencionDeVoto"
         android:usesCleartextTraffic="true"
         tools:ignore="DiscouragedApi"
         tools:targetApi="31">
@@ -42,8 +42,7 @@
             android:label="@string/listado_ciudadano" />
         <activity
             android:name=".AddViviendaActivity"
-            android:exported="false"
-            android:label="Agregar registro de vivienda" />
+            android:exported="false" />
         <activity
             android:name=".MenuPrincipalActivity"
             android:exported="false"
@@ -54,11 +53,12 @@
             android:label="Crear usuario" />
         <activity
             android:name=".LoginActivity"
+            android:theme="@style/Theme.IntencionDeVoto"
             android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.IntencionDeVoto">
+            android:theme="@style/Theme.App.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

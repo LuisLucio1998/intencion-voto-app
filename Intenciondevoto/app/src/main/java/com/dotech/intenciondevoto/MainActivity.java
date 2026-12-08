@@ -1,15 +1,11 @@
 package com.dotech.intenciondevoto;
 
-import static com.dotech.intenciondevoto.utils.Common.checkConnectInternet;
-import static com.dotech.intenciondevoto.utils.Common.deleteAllCredentials;
-
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -25,25 +21,48 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
+    // Variable para controlar cuándo ocultar el splash
+    private boolean isReady = false;
     public static final int REQUEST_CODE = 100;
 
     public static final String TAG = MainActivity.class.getName();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        androidx.core.splashscreen.SplashScreen splashScreen =
+                androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                && ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            if (checkConnectInternet(this)) {
-                new Handler().postDelayed(this::checkUserLogged, 1000);
-            } else {
-                checkUserData();
-            }
+        splashScreen.setKeepOnScreenCondition(() -> !isReady);
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            ejecutarLogicaCarga();
+        } else { // Si hay que pedir permisos, debemos quitar el splash para mostrar el diálogo
+            isReady = true;
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_CODE);
+        }
+    }
+
+    private void ejecutarLogicaCarga() {
+        if (Common.checkConnectInternet(this)) {
+            checkUserLogged();
         } else {
-            requestPermissions(new String[]{
-                    android.Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-            }, REQUEST_CODE);
+            // No hay internet, verificamos si tenemos datos para trabajar offline
+            UsuarioServiceImpl service = new UsuarioServiceImpl(this);
+            if (service.getUser() != null) {
+                isReady = true;
+                checkUserData();
+            } else {
+                isReady = true;
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle("Sin Conexión")
+                        .setMessage("Se requiere internet para la configuración inicial de la aplicación.")
+                        .setPositiveButton("Reintentar", (dialog, which) -> {
+                            isReady = false;
+                            ejecutarLogicaCarga();
+                        })
+                        .setNegativeButton("Salir", (dialog, which) -> finish())
+                        .setCancelable(false)
+                        .show();
+            }
         }
     }
 
@@ -67,39 +86,34 @@ public class MainActivity extends AppCompatActivity {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Handler handler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
-            // primero hacemos un ping a la base de datos desde el celular para ver si hay conexion
             QueryRequest request = new QueryRequest();
-            String msg = request.syncCatalogos(this);
+            String msg = request.syncCatalogos(this, true);
             handler.post(() -> {
                 if (msg == null) {
                     ParametrosServiceImpl parametrosService = new ParametrosServiceImpl(this);
                     if (!parametrosService.checkAppEnabled()) {
-                        deleteAllCredentials(this);
-                        Common.logInfo(TAG, "checkUserLogged: " + parametrosService.getLastErrorDB());
-                        Common.createAlertDialog(this, "Aviso", "La app ya no se puede usar ", (dialogInterface, i) -> {
-                            finish();
-                        });
+                        isReady = true; // Liberar splash para mostrar error
+                        Common.createAlertDialog(this, "Aviso", "App deshabilitada", (d, i) -> finish());
                         return;
                     }
                     checkUserData();
                 } else {
-                    Common.logError(TAG, "checkUserLogged: " + msg);
-                    Common.createAlertDialog(this, "Aviso", "Hubo un error al sincronizar los catálogos.", (dialogInterface, i) -> {
-                        finish();
-                    });
+                    isReady = true;
+                    Common.createAlertDialog(this, "Aviso", "Error de sincronización", (d, i) -> finish());
                 }
             });
-
         });
     }
 
     private void checkUserData() {
+        // Antes de saltar a la otra pantalla, marcamos como listo
+        isReady = true;
         UsuarioServiceImpl service = new UsuarioServiceImpl(this);
-        if (service.getUser() != null) {
-            startActivity(new Intent(this, MenuPrincipalActivity.class));
-        } else {
-            startActivity(new Intent(this, LoginActivity.class));
-        }
+        Intent intent = (service.getUser() != null)
+                ? new Intent(this, MenuPrincipalActivity.class)
+                : new Intent(this, LoginActivity.class);
+
+        startActivity(intent);
         finish();
     }
 

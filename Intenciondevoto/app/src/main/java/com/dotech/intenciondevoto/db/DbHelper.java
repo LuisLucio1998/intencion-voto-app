@@ -32,8 +32,8 @@ public class DbHelper extends OrmLiteSqliteOpenHelper {
     public static final String TAG = DbHelper.class.getSimpleName();
 
     // Configuración de la base de datos
-    private static final String DATABASE_NAME = "intencion_voto.sqlite";
-    private static final int DATABASE_VERSION = 2;
+    private static final String DATABASE_NAME = "intencion_voto_v1.sqlite";
+    private static final int DATABASE_VERSION = 4;
 
     // Singleton para evitar fugas de memoria (Memory Leaks)
     private static DbHelper instance;

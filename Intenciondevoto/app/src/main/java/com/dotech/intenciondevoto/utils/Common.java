@@ -39,6 +39,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
+
 public class Common {
     private static final int HOURS_SYNC = 6;
     public static boolean DEBUG_APP = BuildConfig.HABILITAR_LOGS;
@@ -122,14 +123,21 @@ public class Common {
     }
 
 
+    /**
+     * Verifica si hay conexion a internet
+     *
+     * @param context
+     * @return
+     */
     public static boolean checkConnectInternet(@NonNull Context context) {
         ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (connectivityManager == null) return false;
         Network activeNetwork = connectivityManager.getActiveNetwork();
         NetworkCapabilities cap = connectivityManager.getNetworkCapabilities(activeNetwork);
-        if (cap == null) {
-            return false;
-        }
-        return cap.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || cap.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR);
+        if (cap == null) return false;
+        return cap.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                cap.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                cap.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET);
     }
 
     public static boolean isValidEmail(CharSequence target) {
@@ -160,6 +168,7 @@ public class Common {
 
     /**
      * Verifica si ya pasarons los 4 dias de la ultima sincronizacion de catalogos
+     *
      * @param context context
      * @return true si ya pasaron los 4 dias
      */
@@ -175,12 +184,12 @@ public class Common {
             date = format.parse(parametro);
         } catch (ParseException e) {
             Common.logError("Common", "isAppEnabled: err " + e.getMessage());
-            return "err: " +e.getMessage();
+            return "err: " + e.getMessage();
         }
         if (date == null) {
             return "fecha obtenida en null";
         }
-        if(date.after(new Date(System.currentTimeMillis()))) {
+        if (date.after(new Date(System.currentTimeMillis()))) {
             return null;
         } else {
             return "La app ya no se puede usar";
@@ -216,6 +225,7 @@ public class Common {
             Log.e(tag, msg);
         }
     }
+
     public static void logError(String tag, String msg, Exception e) {
         if (DEBUG_APP) {
             Log.e(tag, msg, e);

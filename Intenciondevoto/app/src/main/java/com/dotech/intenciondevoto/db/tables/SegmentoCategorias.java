@@ -1,14 +1,7 @@
 package com.dotech.intenciondevoto.db.tables;
 
-import android.util.Log;
-
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
-
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 @DatabaseTable(tableName = "ctSegmentoCategorias")
 

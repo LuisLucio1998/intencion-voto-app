@@ -118,7 +118,7 @@ public class Common {
     @NonNull
     public static MaterialAlertDialogBuilder createAlertDialogBuilder(Context context, String title, String text) {
         MaterialAlertDialogBuilder alertDialogBuilder = new MaterialAlertDialogBuilder(context);
-        alertDialogBuilder.setTitle(title).setMessage(text);
+        alertDialogBuilder.setTitle(title).setMessage(text).setCancelable(false);
         return alertDialogBuilder;
     }
 

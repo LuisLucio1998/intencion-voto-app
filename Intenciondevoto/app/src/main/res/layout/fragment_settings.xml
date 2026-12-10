@@ -17,10 +17,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Configuración"
-            android:textColor="@color/black"
-            android:textSize="28sp"
-            android:textStyle="bold"
+            android:text="@string/title_settings"
+            style="@style/Base.Theme.AppMovil.textviews.title"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 

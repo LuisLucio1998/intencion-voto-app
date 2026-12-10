@@ -20,6 +20,19 @@
     <string name="id_candidato">id_candidato</string>
     <string name="total_de_ciudadanos">Total de ciudadanos: %d</string>
     <string name="version">Version %s (%d)</string>
+    <string name="agregar_segmento">Agregar Segmento</string>
+    <string name="phone">Teléfono</string>
+    <string name="password">Contraseña</string>
+    <string name="login">Iniciar Sesión</string>
+    <string name="datos_personales">Datos personales</string>
+    <string name="nombre">Nombre(s)</string>
+    <string name="apellidos">Apellidos</string>
+    <string name="edad">Edad</string>
+    <string name="email">Correo electrónico</string>
+    <string name="clave_de_elector_ine">Clave de Elector (INE)</string>
+    <string name="intenciones_de_voto">Intenciones de voto</string>
+    <string name="guardar_ciudadano">Guardar Ciudadano</string>
+    <string name="confirmar_cambios">Confirmar Cambios</string>
 
     <string-array name="estados">
         <item> </item>

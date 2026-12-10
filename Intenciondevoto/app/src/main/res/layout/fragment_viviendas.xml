@@ -25,7 +25,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:iconifiedByDefault="false"
-            android:background="@color/white"
             android:theme="@style/CustomSearchViewStyle"
             app:queryHint="Buscar dirección o colonia..."
             app:searchIcon="@drawable/twotone_search_24_blue" />
@@ -64,15 +63,13 @@
     <!-- FAB con elevación corregida para el Nav Flotante -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddRegistro"
+        style="@style/fab_blue"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="24dp"
-        app:backgroundTint="@color/design_template_azulEjemplo"
-        app:elevation="6dp"
+        android:contentDescription="@string/app_name"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@android:drawable/ic_input_add"
-        app:tint="@color/white" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

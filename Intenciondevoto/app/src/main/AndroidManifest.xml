@@ -22,9 +22,12 @@
         tools:ignore="DiscouragedApi"
         tools:targetApi="31">
         <activity
-            android:name=".SegmentosActivity"
-            android:label="Gestión de segmentos"
+            android:name=".CheckPhoneUser"
             android:exported="false" />
+        <activity
+            android:name=".SegmentosActivity"
+            android:exported="false"
+            android:label="Gestión de segmentos" />
         <activity
             android:name=".AddCandidatosActivity"
             android:exported="false" />
@@ -53,8 +56,8 @@
             android:label="Crear usuario" />
         <activity
             android:name=".LoginActivity"
-            android:theme="@style/Theme.IntencionDeVoto"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.IntencionDeVoto" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

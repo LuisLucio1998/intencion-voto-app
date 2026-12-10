@@ -1,5 +1,7 @@
 package com.dotech.intenciondevoto.db.tables;
 
+import androidx.annotation.NonNull;
+
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
@@ -55,5 +57,11 @@ public class Candidato {
 
     public int getDistrito() {
         return distrito;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return nombre;
     }
 }

@@ -1,23 +1,24 @@
 package com.dotech.intenciondevoto;
 
 import static com.dotech.intenciondevoto.utils.Common.isValidEmail;
-import static com.dotech.intenciondevoto.utils.Common.showPopupProgressSpinner;
 
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
+import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.dotech.intenciondevoto.components.ComponentsViews;
-import com.dotech.intenciondevoto.components.CompontentResource;
+import com.dotech.intenciondevoto.databinding.ActivityRegistroCiudadanoBinding;
+import com.dotech.intenciondevoto.databinding.ItemIntencionVotoBinding;
 import com.dotech.intenciondevoto.db.serviceimpl.CatalogosServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.CiudadanoServiceImpl;
 import com.dotech.intenciondevoto.db.serviceimpl.IntencionCiudadanoServiceImpl;
@@ -28,391 +29,461 @@ import com.dotech.intenciondevoto.db.tables.Ciudadano;
 import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
 import com.dotech.intenciondevoto.db.tables.SegmentoCategorias;
 import com.dotech.intenciondevoto.db.tables.UsuarioCandidatos;
+import com.dotech.intenciondevoto.models.CandidatosDto;
 import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.network.QueryRequest;
 import com.dotech.intenciondevoto.utils.Common;
 import com.dotech.intenciondevoto.utils.SingleShotLocationProvider;
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RegistroCiudadanoActivity extends AppCompatActivity {
-    public static final String TAG = RegistroCiudadanoActivity.class.getName();
-    ComponentsViews componentsViews = null;
-    int idVivienda;
-    int idCiudadano;
+
+    private static final String TAG = RegistroCiudadanoActivity.class.getName();
+    private ActivityRegistroCiudadanoBinding binding;
+    private int idVivienda, idCiudadano;
+    private double lat = -1000, longitude = -1000;
+
+    private CiudadanoServiceImpl ciudadanoService;
+    private IntencionCiudadanoServiceImpl intencionService;
+    private ViviendaServiceImpl viviendaService;
     private CatalogosServiceImpl catalogosService;
-    private double lat = -1000;
-    private double longitude = -1000;
-    private List<UsuarioCandidatos> listUsuarioCandidatos = new ArrayList<>();
-    private MaterialButton btnRegistroCiudadano;
-    List<SegmentoCategorias> segmentosList = new ArrayList<>();
-    LinearLayout linearRegistroVivienda = null;
-    ViviendaServiceImpl viviendaService = null;
-    CiudadanoServiceImpl ciudadanoService = null;
-    UsuarioCandidatosServiceImpl usuarioCandidatosService = null;
-    IntencionCiudadanoServiceImpl intencionCiudadanoService = null;
-    boolean enableInputs = true;
-    List<String> tagIntencionesList = new ArrayList<>();
+
+    private List<UsuarioCandidatos> listUsuarioCandidatos;
+    private boolean isNewCiudadano = true;
     private boolean isListadoCiudadano = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_registro_ciudadano);
-        linearRegistroVivienda = findViewById(R.id.linearRegistroCiudadano);
-        Common.showPopupProgressSpinner(this, true);
+        binding = ActivityRegistroCiudadanoBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        setSupportActionBar(binding.toolbar);
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        initServices();
         idVivienda = getIntent().getIntExtra("idVivienda", -1);
         idCiudadano = getIntent().getIntExtra("idCiudadano", -1);
         isListadoCiudadano = getIntent().getBooleanExtra("isListadoCiudadano", false);
-
-        if (idCiudadano != -1) {
-            enableInputs = false;
-        }
-        catalogosService = new CatalogosServiceImpl(this);
-        usuarioCandidatosService = new UsuarioCandidatosServiceImpl(this);
-        ciudadanoService = new CiudadanoServiceImpl(this);
-        intencionCiudadanoService = new IntencionCiudadanoServiceImpl(this);
-        viviendaService = new ViviendaServiceImpl(this);
-        listUsuarioCandidatos = usuarioCandidatosService.getAll();
-        segmentosList = catalogosService.getSegmentoService().getAll();
-        fillLinear();
-        if (enableInputs) {
-            // obtener geolocalizacion
-            SingleShotLocationProvider.requestSingleUpdate(this, location -> {
-                lat = location.latitude;
-                longitude = location.longitude;
-                Common.showPopupProgressSpinner(this, false);
-            });
+        setupCatalogos();
+        if (idCiudadano != -1) isNewCiudadano = false;
+        if (isNewCiudadano) {
+            fillDynamicIntenciones(null);
+            obtenerLocalizacion();
         } else {
-            Common.showPopupProgressSpinner(this, false);
+            cargarDatosCiudadano();
         }
-        btnRegistroCiudadano = findViewById(R.id.btnRegistroCiudadano);
-        btnRegistroCiudadano.setOnClickListener(view -> {
-            if (enableInputs) {
-                handleInputs();
+        binding.btnRegistroCiudadano.setOnClickListener(v -> {
+            if (isNewCiudadano) {
+                handleNewCiudadano();
             } else {
                 MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(this, "Aviso", "¿Desea confirmar los cambios?");
                 builder.setPositiveButton(R.string.si, (dialogInterface, i) -> handleEdit())
                         .setNegativeButton(R.string.no, (dialogInterface, i) -> {
                         }).show();
-
             }
         });
     }
 
-    private void handleInputs() {
-        String err = null;
-        if (lat == -1000 || longitude == -1000) {
-            err = "No se pudo obtener la latitud o longitud";
-        }
-        String inptErr = componentsViews.checkFillInputs();
-        if (inptErr != null) {
-            err = "Falta llenar el campo " + inptErr;
-        }
-        if (err != null) {
-            Common.createAlertDialog(this, "Error", err);
-            return;
-        }
-        HashMap<String, String> hashmap = componentsViews.getValueInputs();
-        Ciudadano ciudadano = new Ciudadano();
-        String valor = hashmap.get("telefono");
-        if (valor == null || valor.length() != 10) {
-            err = "El número debe ser exactamente 10 digitos";
-        }
-        ciudadano.setTelefono(valor);
-        valor = hashmap.get("email");
-        if (!isValidEmail(valor)) {
-            err = "El correo no es válido";
-        }
-        ciudadano.setCorreoelectronico(valor);
-        if (err != null) {
-            Common.createAlertDialog(this, "Error", err);
-            return;
-        }
-        ciudadano.setSexo(hashmap.get("genero"));
-        ciudadano.setIne(hashmap.get("ine"));
-        ciudadano.setEdad(Integer.parseInt(Objects.requireNonNull(hashmap.get("edad"))));
-        ciudadano.setNombre(hashmap.get("nombre"));
-        ciudadano.setApellido(hashmap.get("apellido"));
-        ciudadano.setExternalId(1); // le pongo 1 porque no se para que sirve
-        ciudadano.setFecha(new Date());
-        ciudadano.setLatitude(lat);
-        ciudadano.setLongitude(longitude);
-        ciudadano.setNotas(hashmap.get("notas"));
-        ciudadano.setViviendaId(idVivienda);
-        List<CiudadanoIntencion> ciudadanoIntencionList = new ArrayList<>();
-        for (UsuarioCandidatos usrCand : listUsuarioCandidatos) {
-            int idCargo = usrCand.getIdcargo();
-            CiudadanoIntencion intencion = new CiudadanoIntencion();
-            intencion.setIdCargo(idCargo);
-            String text = hashmap.get("intencion_spinner_" + idCargo);
-            if (text == null) {
-                text = "N/A";
-            }
-            if (text.equals("Si")) {
-                intencion.setIdCandidato(usrCand.getIdCandidato());
-            } else if (text.equals("No")) {
-                Spinner spinnerOtroCandidato = (Spinner) componentsViews.getViewByTag("otroCandidato_" + idCargo);
-                int candidatoOtroId = (int) spinnerOtroCandidato.getTag(R.string.id_candidato);
-                intencion.setIdCandidato(candidatoOtroId);
-            }
-            intencion.setIntencionVoto(text);
-            intencion.setNombreCandidato(usrCand.getNombreCandidato());
-            intencion.setNombreCargo(usrCand.getNombreCargo());
-            String voto = hashmap.get("voto_pro" + idCargo);
-            if (voto != null && voto.equals("true")) {
-                intencion.setPromovido("Si");
-            } else {
-                intencion.setPromovido("No");
-            }
-            ciudadanoIntencionList.add(intencion);
-        }
-        MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(this, "Aviso", "¿Desea confirmar este ciudadano?");
-        builder.setPositiveButton(R.string.si, (dialogInterface, i) -> handleRequest(ciudadano, ciudadanoIntencionList))
-                .setNegativeButton(R.string.no, (dialogInterface, i) -> {
-                }).show();
+    private void setupCatalogos() {
+        // Configurar Sexo
+        String[] opcionesSexo = {"Hombre", "Mujer", "Otro"};
+        ArrayAdapter<String> adapterSexo = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, opcionesSexo);
+        binding.actvGenero.setAdapter(adapterSexo);
+        List<SegmentoCategorias> segmentosList = catalogosService.getSegmentoService().getAll();
+        ArrayAdapter<SegmentoCategorias> adapterSeg = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, segmentosList);
+        binding.actvSegmento.setAdapter(adapterSeg);
+        binding.actvSegmento.setOnItemClickListener((parent, view, position, id) -> {
+            SegmentoCategorias seleccionado = (SegmentoCategorias) parent.getItemAtPosition(position);
+            binding.actvSegmento.setTag(seleccionado.getId());
+        });
     }
 
     private void handleEdit() {
-        showDialog();
-        HashMap<String, String> hashmap = componentsViews.getValueInputs();
+        if (camposIncorrectos(true)) return;
+        Common.showPopupProgressSpinner(this, true);
+        List<CandidatosDto> candidatosListObject = new ArrayList<>();
+        for (int i = 0; i < binding.containerIntenciones.getChildCount(); i++) {
+            View view = binding.containerIntenciones.getChildAt(i);
+            UsuarioCandidatos uc = (UsuarioCandidatos) view.getTag();
+            AutoCompleteTextView spIntencion = view.findViewById(R.id.spinnerIntencion);
+            MaterialCheckBox chkPromovido = view.findViewById(R.id.checkPromovido);
+            String intencionTexto = spIntencion.getText().toString();
+            boolean isPromovido = chkPromovido.isChecked();
+            if (intencionTexto.equals("Si")) {
+                candidatosListObject.add(new CandidatosDto(
+                        uc.getIdcargo(),
+                        uc.getNombreCandidato(),
+                        isPromovido ? "Si" : "No",
+                        uc.getIdCandidato()
+                ));
+            }
+        }
+        // 4. Ejecutar la actualización en segundo plano
+        ejecutarEdicion(candidatosListObject);
+    }
+
+    private void ejecutarEdicion(@NonNull List<CandidatosDto> candidatosList) {
+        if (candidatosList.isEmpty()) {
+            finish();
+            return;
+        }
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Handler handler = new Handler(Looper.getMainLooper());
-        ArrayList<CandidatosObject> candidatosListObject = new ArrayList<>();
         executor.execute(() -> {
             QueryRequest request = new QueryRequest();
-            for (String tag : tagIntencionesList) {
-                String text = hashmap.get(tag);
-                if (text != null && text.equals("Si")) {
-                    int idCargo = Integer.parseInt(tag.replace("intencion_spinner_", ""));
-                    String check = hashmap.get("voto_pro" + idCargo);
-                    UsuarioCandidatos candidato = usuarioCandidatosService.getIdCandidatoByIdCargo(idCargo);
-                    boolean isPromovido = check != null && check.equals("true");
-                    NetworkResult<String> resp = request.actualizarIntencionesVoto(idCiudadano, idCargo, candidato.getIdCandidato(), isPromovido);
-                    if (resp.isSuccess()) {
-                        candidatosListObject.add(new CandidatosObject(idCargo, candidato.getNombreCandidato(), isPromovido));
-                    } else {
-                        String errorReq = resp.getError();
-                        handler.post(() -> {
-                            hideDialog();
-                            Common.createAlertDialog(this, "Aviso", "Hubo un error al insertar el ciudadano: " + errorReq);
-                        });
-                        return;
-                    }
-                }
-            }
+            NetworkResult<String> resp = request.actualizarIntencionesVotoBatch(idCiudadano, candidatosList);
             handler.post(() -> {
-                hideDialog();
-                if (!candidatosListObject.isEmpty()) {
-                    if (intencionCiudadanoService.actualizarIntencion(idCiudadano, candidatosListObject)) {
-                        Common.logError(TAG, "handleEdit: err " + intencionCiudadanoService.getLastErrorDB());
+                Common.showPopupProgressSpinner(this, false);
+                if (resp.isSuccess()) {
+                    boolean dbOk = intencionService.actualizarIntencion(idCiudadano, candidatosList);
+                    if (dbOk) {
+                        Common.createAlertDialog(this, "Aviso", "¡Registro editado correctamente!", (dialog, which) -> {
+                            if (isListadoCiudadano) {
+                                Intent intent = new Intent();
+                                intent.putExtra("syncData", true);
+                                setResult(Activity.RESULT_OK, intent);
+                            }
+                            finish();
+                        });
+                    } else {
+                        Common.logError(TAG, "Error DB Local: " + intencionService.getLastErrorDB());
                     }
+                } else {
+                    Common.createAlertDialog(this, "Error de actualización", resp.getError());
                 }
-                Common.createAlertDialog(this, "Aviso", "Registro editado!", (dialogInterface, ia) -> {
-                    if (isListadoCiudadano) {
-                        Intent intent = new Intent();
-                        intent.putExtra("syncData", true);
-                        setResult(Activity.RESULT_OK, intent);
-                    }
-                    finish();
-                });
             });
         });
     }
 
+    private void initServices() {
+        UsuarioCandidatosServiceImpl usuarioCandidatosService = new UsuarioCandidatosServiceImpl(this);
+        ciudadanoService = new CiudadanoServiceImpl(this);
+        intencionService = new IntencionCiudadanoServiceImpl(this);
+        viviendaService = new ViviendaServiceImpl(this);
+        catalogosService = new CatalogosServiceImpl(this);
+        listUsuarioCandidatos = usuarioCandidatosService.getAll();
+    }
 
-    private void handleRequest(Ciudadano ciudadano, List<CiudadanoIntencion> ciudadanoIntencionList) {
-        showDialog();
-        ExecutorService executor = Executors.newSingleThreadExecutor();
-        Handler handler = new Handler(Looper.getMainLooper());
-        executor.execute(() -> {
-            QueryRequest request = new QueryRequest();
-            String resp = request.createRegistroCiudadano(ciudadano, ciudadanoIntencionList, ciudadanoService, intencionCiudadanoService);
-            if (resp == null) {
-                handler.post(() -> {
-                    hideDialog();
-                    if (viviendaService.addNumPersonas(ciudadano.getViviendaId())) {
-                        Common.logError(TAG, "handleRequest: err " + viviendaService.getLastErrorDB());
-                    }
-                    MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(this, "Aviso", "Registro creado, ¿Desea seguir registrando usuarios?");
-                    builder.setPositiveButton(R.string.si, (dialogInterface, i) -> limpiarPantalla())
-                            .setNegativeButton(R.string.no, (dialogInterface, i) -> finish()).show();
-                });
-            } else {
-                handler.post(() -> {
-                    hideDialog();
-                    Common.createAlertDialog(this, "Aviso", "Hubo un error al insertar el ciudadano: " + resp);
-                });
-            }
+
+    private void obtenerLocalizacion() {
+        Common.showPopupProgressSpinner(this, true);
+        SingleShotLocationProvider.requestSingleUpdate(this, location -> {
+            lat = location.latitude;
+            longitude = location.longitude;
+            Common.showPopupProgressSpinner(this, false);
         });
     }
 
-    private void limpiarPantalla() {
-        linearRegistroVivienda.removeAllViews();
-        fillLinear();
+    private void handleNewCiudadano() {
+        if (camposIncorrectos(false)) return;
+        Ciudadano c = buildCiudadanoFromUI();
+        List<CiudadanoIntencion> intenciones = buildIntencionesFromUI();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Confirmar")
+                .setMessage("¿Desea registrar este ciudadano?")
+                .setPositiveButton("Sí", (d, i) -> ejecutarRegistro(c, intenciones))
+                .setNegativeButton("No", null)
+                .show();
     }
 
-    public void fillLinear() {
-        Ciudadano ciudadano = null;
-        if (!enableInputs) {
-            ciudadano = ciudadanoService.getById(idCiudadano);
+    private boolean camposIncorrectos(boolean isEditando) {
+        boolean valid = true;
+        if (!isEditando && lat == -1000) {
+            Common.createAlertDialog(this, "Error", "Esperando localización...");
+            return true;
         }
-        componentsViews = new ComponentsViews(this, linearRegistroVivienda);
-        List<CompontentResource<?>> compontentResourceList = new ArrayList<>();
-        compontentResourceList.add(new CompontentResource<>("Nombre(s)", 150, InputType.TYPE_CLASS_TEXT, "nombre", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getNombre() : ""));
-        compontentResourceList.add(new CompontentResource<>("Apellidos(s)", 100, InputType.TYPE_CLASS_TEXT, "apellido", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getApellido() : ""));
-        if (enableInputs) {
-            compontentResourceList.add(new CompontentResource<>("Genero"));
-            compontentResourceList.add(new CompontentResource<String>("Genero", new String[]{"Hombre", "Mujer", "Otros"}, "genero", null));
+        // nombre
+        binding.tilNombre.setError(null);
+        String nombre = Objects.requireNonNull(binding.etNombre.getText()).toString();
+        if (nombre.isEmpty() || nombre.length() < 3) {
+            binding.tilNombre.setError("Ingrese nombre");
+            valid = false;
+        }
+        // appelido
+        String apellidos = Objects.requireNonNull(binding.etApellidos.getText()).toString();
+        if (apellidos.isEmpty() || apellidos.length() < 3) {
+            binding.tilApellidos.setError("Ingrese apellidos");
+            valid = false;
         } else {
-            compontentResourceList.add(new CompontentResource<>("Genero", 1, InputType.TYPE_CLASS_TEXT, "genero", false, ciudadano != null ? ciudadano.getSexo() : ""));
+            binding.tilApellidos.setError(null);
         }
-        compontentResourceList.add(new CompontentResource<>("Edad", 3, InputType.TYPE_CLASS_NUMBER, "edad", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getEdad() + "" : ""));
-        compontentResourceList.add(new CompontentResource<>("Teléfono", 10, InputType.TYPE_CLASS_NUMBER, "telefono", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getTelefono() : "")); // false
-        compontentResourceList.add(new CompontentResource<>("Correo electrónico", 150, InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, "email", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getCorreoelectronico() : "")); // false
-        compontentResourceList.add(new CompontentResource<>("INE", 30, InputType.TYPE_CLASS_NUMBER, "ine", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getIne() : "")); // false
-
-        if (enableInputs) {
-            final String[] strIntencion = new String[]{"Si", "No", "Abstencion", "N/A"};
-            for (UsuarioCandidatos userCand : listUsuarioCandidatos) {
-                // intencion de voto
-                int idCargo = userCand.getIdcargo();
-                compontentResourceList.add(new CompontentResource<>(userCand.getNombreCargo() + ": " + userCand.getNombreCandidato()));
-                compontentResourceList.add(new CompontentResource<String>("Intencion voto (" + userCand.getNombreCandidato() + ")", strIntencion,
-                        "intencion_spinner_" + idCargo, (s, i) -> onSelectItem(s, idCargo)));
-                CompontentResource<?> candLabel = new CompontentResource<>("Especifique otro " + userCand.getNombreCargo(), "candLabel_" + idCargo);
-                candLabel.setVisible(false);
-                compontentResourceList.add(candLabel);
-                // otros candidatos
-                List<Candidato> candidatosList = catalogosService.getCandidatoService().getCandidatosOtros(idCargo, userCand.getIdCandidato());
-                CompontentResource<?> otroCandidato = getOtroCandComponent(userCand, idCargo, candidatosList);
-                compontentResourceList.add(otroCandidato);
-                // promovidos
-                CompontentResource<?> checkPromovido = new CompontentResource<>("Promovido",
-                        "voto_pro" + idCargo, (c, tag, i, checked) -> {
-                }, false);
-                checkPromovido.setVisible(false);
-                compontentResourceList.add(checkPromovido);
+        // edad
+        binding.tilEdad.setError(null);
+        String edad = Objects.requireNonNull(binding.etEdad.getText()).toString();
+        if (edad.isEmpty()) {
+            binding.tilEdad.setError("Ingrese edad");
+            valid = false;
+        }
+        try {
+            int edadInt = Integer.parseInt(edad);
+            if (edadInt < 18) {
+                binding.tilEdad.setError("Edad mínima 18 años");
+                valid = false;
             }
-        } else { // si estan deshabilitados entonces vamos a poner los que estan en si como bloqueados y los que son diferentes de si con su estatus actual
-            List<CiudadanoIntencion> listCiudadanos = intencionCiudadanoService.getIntencionCiudanoByIdCiudadano(idCiudadano);
-            for (CiudadanoIntencion intencion : listCiudadanos) {
-                String tagInt = "intencion_spinner_" + intencion.getIdCargo();
-                compontentResourceList.add(new CompontentResource<>("( " + intencion.getNombreCargo() + " )"));
-                // si votan por tu candidato
-                if (intencion.getIntencionVoto().equals("Si")) {
-                    compontentResourceList.add(new CompontentResource<>("Intencion voto (" + intencion.getNombreCandidato() + ")", 1, InputType.TYPE_CLASS_TEXT,
-                            tagInt, false, "Si"));
+            if (edadInt > 120) {
+                binding.tilEdad.setError("Edad máxima 120 años");
+                valid = false;
+            }
+        } catch (NumberFormatException e) {
+            binding.tilEdad.setError("Ingrese un número válido");
+            valid = false;
+        }
+        // genero
+        if (binding.actvGenero.getText().toString().isEmpty()) {
+            binding.tilGenero.setError("Seleccione género");
+            valid = false;
+        } else {
+            binding.tilGenero.setError(null);
+        }
+        // correo
+        if (!isValidEmail(Objects.requireNonNull(binding.etCorreo.getText()).toString())) {
+            binding.tilCorreo.setError("Email no válido");
+            valid = false;
+        } else {
+            binding.tilCorreo.setError(null);
+        }
+        // telefono
+        String telefono = Objects.requireNonNull(binding.etTelefono.getText()).toString();
+        binding.tilTelefono.setError(null);
+        if (telefono.isEmpty()) {
+            binding.tilTelefono.setError("Ingrese teléfono");
+            valid = false;
+        }
+        if (telefono.length() < 9) {
+            binding.tilTelefono.setError("Teléfono no válido");
+            valid = false;
+        }
+        // intencion
+        for (int i = 0; i < binding.containerIntenciones.getChildCount(); i++) {
+            View itemView = binding.containerIntenciones.getChildAt(i);
+            AutoCompleteTextView spIntencion = itemView.findViewById(R.id.spinnerIntencion);
+            TextInputLayout tilIntencion = (TextInputLayout) spIntencion.getParent().getParent();
+            String seleccion = spIntencion.getText().toString();
+            if (seleccion.isEmpty() || seleccion.equalsIgnoreCase("Seleccione una opción")) {
+                tilIntencion.setError("Debe seleccionar una intención");
+                valid = false;
+            } else {
+                tilIntencion.setError(null);
+            }
+            if (seleccion.equals("No")) {
+                AutoCompleteTextView spOtros = itemView.findViewById(R.id.spinnerOtros);
+                TextInputLayout tilOtros = (TextInputLayout) spOtros.getParent().getParent();
+                if (spOtros.getText().toString().isEmpty()) {
+                    tilOtros.setError("Especifique el otro candidato");
+                    valid = false;
                 } else {
-                    // otra respuesta
-                    UsuarioCandidatos userCand = usuarioCandidatosService.getCandidatoByIdCargo(intencion.getIdCargo());
-                    compontentResourceList.add(new CompontentResource<>("Intencion voto (" + userCand.getNombreCandidato() + ")"));
-                    final String[] strIntencion = new String[]{"Si", intencion.getIntencionVoto()};
-                    compontentResourceList.add(new CompontentResource<String>("Intencion voto (" + userCand.getNombreCandidato() + ")", strIntencion,
-                            tagInt, (s, i) -> onShowPromovido(s.equals("Si"), intencion.getIdCargo()), 2));
+                    tilOtros.setError(null);
                 }
-                boolean isPromovido = intencion.getPromovido().equals("Si");
-                if (!isPromovido) {
-                    tagIntencionesList.add(tagInt);
-                }
-                // promovidos
-                CompontentResource<?> checkPromovido = new CompontentResource<>("Promovido",
-                        "voto_pro" + intencion.getIdCargo(), (c, tag, i, checked) -> {
-                }, isPromovido);
-                checkPromovido.setVisible(intencion.getIntencionVoto().equals("Si"));
-                compontentResourceList.add(checkPromovido);
             }
+        }
 
-        }
-        if (enableInputs) {
-            compontentResourceList.add(new CompontentResource<>("Segmento"));
-            compontentResourceList.add(new CompontentResource<>("segmento", SegmentoCategorias::getDescripcion, "segmento", segmentosList, null));
-        }
-        compontentResourceList.add(new CompontentResource<>("Notas", 300, InputType.TYPE_CLASS_TEXT, "notas", enableInputs, !enableInputs && ciudadano != null ? ciudadano.getNotas() : "")); // false
-        componentsViews.fillLinearLayout(compontentResourceList);
+        return !valid;
     }
 
     @NonNull
-    private CompontentResource<?> getOtroCandComponent(UsuarioCandidatos userCand, int idCargo, List<Candidato> candidatosList) {
-        CompontentResource<?> otroCandidato = new CompontentResource<>("Especifique otro " + userCand.getNombreCargo(),
-                Candidato::getNombre, "otroCandidato_" + idCargo, candidatosList,
-                (candidato, i) -> {
-                    Spinner spinner = (Spinner) componentsViews.getViewByTag("otroCandidato_" + idCargo);
-                    spinner.setTag(R.string.id_candidato, candidato.getIdCandidato());
-                });
-        otroCandidato.setVisible(false);
-        return otroCandidato;
+    private Ciudadano buildCiudadanoFromUI() {
+        Ciudadano c = new Ciudadano();
+        c.setNombre(Objects.requireNonNull(binding.etNombre.getText()).toString());
+        c.setApellido(Objects.requireNonNull(binding.etApellidos.getText()).toString());
+        c.setTelefono(Objects.requireNonNull(binding.etTelefono.getText()).toString());
+        c.setCorreoelectronico(Objects.requireNonNull(binding.etCorreo.getText()).toString());
+        c.setIne(Objects.requireNonNull(binding.etIne.getText()).toString());
+        c.setSexo(binding.actvGenero.getText().toString());
+        if (!binding.actvSegmento.getText().toString().isEmpty()) {
+            c.setIdsegmento((int) binding.actvSegmento.getTag());
+        }
+        c.setNotas(Objects.requireNonNull(binding.etNotas.getText()).toString().trim());
+        c.setEdad(Integer.parseInt(Objects.requireNonNull(binding.etEdad.getText()).toString()));
+        c.setViviendaId(idVivienda);
+        c.setLatitude(lat);
+        c.setLongitude(longitude);
+        c.setFecha(new Date());
+        return c;
     }
 
-    private void onShowotroCandidato(boolean hide, int idCargo) {
-        View layCandidato = componentsViews.getViewByTag("otroCandidato_" + idCargo);
-        if (hide) {
-            layCandidato.setVisibility(View.GONE);
-        } else {
-            layCandidato.setVisibility(View.VISIBLE);
+    @NonNull
+    private List<CiudadanoIntencion> buildIntencionesFromUI() {
+        List<CiudadanoIntencion> lista = new ArrayList<>();
+        for (int i = 0; i < binding.containerIntenciones.getChildCount(); i++) {
+            View v = binding.containerIntenciones.getChildAt(i);
+            UsuarioCandidatos uc = (UsuarioCandidatos) v.getTag();
+            AutoCompleteTextView spInt = v.findViewById(R.id.spinnerIntencion);
+            MaterialCheckBox chk = v.findViewById(R.id.checkPromovido);
+            CiudadanoIntencion ci = new CiudadanoIntencion();
+            ci.setIdCargo(uc.getIdcargo());
+            String intencion = spInt.getText().toString();
+            ci.setIntencionVoto(intencion);
+            ci.setPromovido(chk.isChecked() ? "Si" : "No");
+            if (intencion.equals("Si")) {
+                ci.setIdCandidato(uc.getIdCandidato());
+            } else if (intencion.equals("No")) {
+                AutoCompleteTextView spinnerOtros = v.findViewById(R.id.spinnerOtros);
+                int candidatoOtroId = (int) spinnerOtros.getTag();
+                ci.setIdCandidato(candidatoOtroId);
+            }
+            ci.setNombreCandidato(uc.getNombreCandidato());
+            lista.add(ci);
         }
-        View txtCand = componentsViews.getViewByTag("candLabel_" + idCargo);
-        if (hide) {
-            txtCand.setVisibility(View.GONE);
-        } else {
-            txtCand.setVisibility(View.VISIBLE);
-        }
-        onShowPromovido(hide, idCargo);
+        return lista;
     }
 
-    private void onShowPromovido(boolean hide, int idCargo) {
-        View checkPromovido = componentsViews.getViewByTag("voto_pro" + idCargo);
-        if (hide) {
-            checkPromovido.setVisibility(View.VISIBLE);
-        } else {
-            checkPromovido.setVisibility(View.GONE);
+    private void ejecutarRegistro(Ciudadano c, List<CiudadanoIntencion> lista) {
+        Common.showPopupProgressSpinner(this, true);
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            QueryRequest request = new QueryRequest();
+            String error = request.createRegistroCiudadano(c, lista, ciudadanoService, intencionService);
+            new Handler(Looper.getMainLooper()).post(() -> {
+                Common.showPopupProgressSpinner(this, false);
+                if (error == null) {
+                    viviendaService.addNumPersonas(idVivienda);
+                    limpiarYNotificar();
+                } else {
+                    Common.createAlertDialog(this, "Error", error);
+                }
+            });
+        });
+    }
+
+    private void limpiarYNotificar() {
+        new MaterialAlertDialogBuilder(this)
+                .setMessage("Registro exitoso. ¿Seguir registrando?")
+                .setPositiveButton("Sí", (d, i) -> {
+                    binding.etNombre.setText("");
+                    binding.etApellidos.setText("");
+                    binding.etEdad.setText("");
+                    binding.etTelefono.setText("");
+                    binding.etCorreo.setText("");
+                    binding.etIne.setText("");
+                    fillDynamicIntenciones(null);
+                })
+                .setNegativeButton("No", (d, i) -> finish())
+                .show();
+    }
+
+    private void cargarDatosCiudadano() {
+        Ciudadano c = ciudadanoService.getById(idCiudadano);
+        if (c != null) {
+            binding.etNombre.setText(c.getNombre());
+            binding.etNombre.setEnabled(false);
+            binding.etApellidos.setText(c.getApellido());
+            binding.etApellidos.setEnabled(false);
+            binding.etEdad.setText(String.valueOf(c.getEdad()));
+            binding.etEdad.setEnabled(false);
+            binding.etTelefono.setText(c.getTelefono());
+            binding.etTelefono.setEnabled(false);
+            binding.etCorreo.setText(c.getCorreoelectronico());
+            binding.etCorreo.setEnabled(false);
+            binding.etIne.setText(c.getIne());
+            binding.etIne.setEnabled(false);
+            binding.actvGenero.setText(c.getSexo(), false);
+            binding.tilGenero.setEnabled(false);
+            SegmentoCategorias segmento = catalogosService.getSegmentoService().getById(c.getIdsegmento());
+            if (segmento != null) {
+                binding.actvSegmento.setText(segmento.getDescripcion(), false);
+            }
+            binding.etNotas.setText(c.getNotas());
+            binding.actvGenero.setEnabled(false);
+            binding.actvSegmento.setEnabled(false);
+            binding.tilSegmento.setEnabled(false);
+            binding.etNotas.setEnabled(false);
+
+            binding.btnRegistroCiudadano.setText(R.string.confirmar_cambios);
+        }
+        List<CiudadanoIntencion> intencionesGuardadas = intencionService.getIntencionCiudanoByIdCiudadano(idCiudadano);
+        fillDynamicIntenciones(intencionesGuardadas);
+    }
+
+    CiudadanoIntencion previa = null;
+
+    private void fillDynamicIntenciones(List<CiudadanoIntencion> datosPrevios) {
+        binding.containerIntenciones.removeAllViews();
+        String[] opciones = {"Si", "No", "Abstencion"};
+        for (UsuarioCandidatos userCand : listUsuarioCandidatos) {
+            // Crear item de intencion
+            ItemIntencionVotoBinding itemBinding = ItemIntencionVotoBinding.inflate(getLayoutInflater());
+            itemBinding.txtCargoCandidato.setText(String.format("%s: %s",
+                    userCand.getNombreCargo(), userCand.getNombreCandidato()));
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, opciones);
+            itemBinding.spinnerIntencion.setAdapter(adapter);
+            List<Candidato> candidatosList = catalogosService.getCandidatoService().getCandidatosOtros(userCand.getIdcargo(), userCand.getIdCandidato());
+            ArrayAdapter<Candidato> adapterOtros = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, candidatosList);
+            itemBinding.spinnerOtros.setAdapter(adapterOtros);
+            itemBinding.spinnerOtros.setOnItemClickListener((parent, view, position, id) -> {
+                Candidato seleccionado = (Candidato) parent.getItemAtPosition(position);
+                itemBinding.spinnerOtros.setTag(seleccionado.getIdCandidato());
+            });
+            // si es un usuario existente, cargar datos previos
+            if (datosPrevios != null) {
+                previa = null;
+                for (CiudadanoIntencion ci : datosPrevios) {
+                    if (ci.getIdCargo() == userCand.getIdcargo()) {
+                        previa = ci;
+                        break;
+                    }
+                }
+                if (previa != null) {
+                    itemBinding.spinnerIntencion.setText(previa.getIntencionVoto(), false);
+                    if (previa.getIntencionVoto().equals("Si")) {
+                        itemBinding.spinnerLayout.setEnabled(false);
+                        itemBinding.spinnerIntencion.setEnabled(false);
+                    }
+                    boolean promovido = "Si".equalsIgnoreCase(previa.getPromovido());
+                    itemBinding.checkPromovido.setChecked(promovido);
+                    if (promovido) {
+                        itemBinding.checkPromovido.setEnabled(false);
+                    } else {
+                        itemBinding.checkPromovido.setVisibility(View.GONE);
+                    }
+                    // Manejar visibilidad inicial según el valor cargado
+                    if ("No".equals(previa.getIntencionVoto())) {
+                        itemBinding.tilOtroCandidato.setVisibility(View.VISIBLE);
+                        Candidato candidatoSeleccionado = candidatosList.stream()
+                                .filter(c -> c.getIdCandidato() == previa.getIdCandidato())
+                                .findFirst()
+                                .orElse(null); // Si no lo encuentra, devuelve null
+                        if (candidatoSeleccionado != null) {
+                            // USAMOS FALSE para que no se filtre el adaptador al cargar el dato
+                            itemBinding.spinnerOtros.setText(candidatoSeleccionado.toString(), false);
+                            itemBinding.spinnerOtros.setTag(candidatoSeleccionado.getIdCandidato());
+                        }
+                    } else if ("Si".equals(previa.getIntencionVoto())) {
+                        itemBinding.checkPromovido.setVisibility(View.VISIBLE);
+                    }
+                }
+            }
+            // Listeners para interacción del usuario
+            itemBinding.spinnerIntencion.setOnItemClickListener((parent, view, position, id) -> {
+                String val = opciones[position];
+                itemBinding.tilOtroCandidato.setVisibility(val.equals("No") ? View.VISIBLE : View.GONE);
+                itemBinding.checkPromovido.setVisibility(val.equals("Si") ? View.VISIBLE : View.GONE);
+            });
+            // Guardar metadata en el tag para recuperarlo al guardar
+            itemBinding.getRoot().setTag(userCand);
+            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            layoutParams.setMargins(0, 10, 0, 10);
+            itemBinding.getRoot().setLayoutParams(layoutParams);
+            binding.containerIntenciones.addView(itemBinding.getRoot());
         }
     }
 
-    public void onSelectItem(@NonNull String s, int idCargo) {
-        onShowotroCandidato(!s.equals("No"), idCargo);
-        onShowPromovido(s.equals("Si"), idCargo);
-    }
-
-    public void hideDialog() {
-        showPopupProgressSpinner(this, false);
-        btnRegistroCiudadano.setEnabled(true);
-    }
-
-    public void showDialog() {
-        showPopupProgressSpinner(this, true);
-        btnRegistroCiudadano.setEnabled(false);
-    }
-
-    public static class CandidatosObject {
-        private final int idCargo;
-        private final String nombre;
-        private final boolean promovido;
-
-        public CandidatosObject(int idCargo, String nombre, boolean promovido) {
-            this.idCargo = idCargo;
-            this.promovido = promovido;
-            this.nombre = nombre;
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
         }
-
-        public int getIdCargo() {
-            return idCargo;
-        }
-
-        public String getNombre() {
-            return nombre;
-        }
-
-        public boolean isPromovido() {
-            return promovido;
-        }
+        return super.onOptionsItemSelected(item);
     }
 }

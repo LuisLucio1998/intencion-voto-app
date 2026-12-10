@@ -69,9 +69,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == REQUEST_CODE) {
-            if (grantResults.length == 2 && grantResults[0] == PackageManager.PERMISSION_GRANTED
-                    && grantResults[1] == PackageManager.PERMISSION_GRANTED) {
-                new Handler().postDelayed(this::checkUserLogged, 1000);
+            if (grantResults.length == 1 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                isReady = false;
+                checkUserLogged();
             } else {
                 MaterialAlertDialogBuilder builder = Common.createAlertDialogBuilder(this, "Aviso",
                         "Debe aceptar todos los permisos para usar la aplicación, si no se los ha pedido la aplicación, porfavor agregue los permisos manualmente");

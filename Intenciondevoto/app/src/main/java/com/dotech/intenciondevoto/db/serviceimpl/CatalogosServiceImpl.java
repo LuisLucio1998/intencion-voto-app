@@ -2,8 +2,6 @@ package com.dotech.intenciondevoto.db.serviceimpl;
 
 import android.content.Context;
 
-import com.dotech.intenciondevoto.db.service.ICatalogosService;
-
 /**
  * Service que integra catalogos, los cuales serian:
  * - ctPartido
@@ -15,7 +13,7 @@ import com.dotech.intenciondevoto.db.service.ICatalogosService;
  * - ctParametros
  * - ctDistrito
  */
-public class CatalogosServiceImpl implements ICatalogosService {
+public class CatalogosServiceImpl {
     private final CargoServiceImpl cargoService;
     private final PartidoServiceImpl partidoService;
     private final CandidatoServiceImpl candidatoService;

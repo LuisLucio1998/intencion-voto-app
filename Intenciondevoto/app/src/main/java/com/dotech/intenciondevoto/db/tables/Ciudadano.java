@@ -40,6 +40,9 @@ public class Ciudadano implements Serializable {
     private int viviendaid;
     @DatabaseField()
     private Date fecha;
+    @DatabaseField()
+    private int idsegmento;
+
 
     public int getId() {
         return id;
@@ -151,5 +154,13 @@ public class Ciudadano implements Serializable {
 
     public void setFecha(Date fecha) {
         this.fecha = fecha;
+    }
+
+    public int getIdsegmento() {
+        return idsegmento;
+    }
+
+    public void setIdsegmento(int idsegmento) {
+        this.idsegmento = idsegmento;
     }
 }

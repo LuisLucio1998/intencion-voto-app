@@ -9,7 +9,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -67,12 +66,10 @@ public class ListadoCiudadanoActivity extends AppCompatActivity implements Accio
         CiudadanoServiceImpl ciudadanoService = new CiudadanoServiceImpl(this);
         IntencionCiudadanoServiceImpl intencionService = new IntencionCiudadanoServiceImpl(this);
         List<Ciudadano> ciudadanos = ciudadanoService.getCiudadanosByIdVivienda(idVivienda);
-        if (ciudadanos.isEmpty()) return new ArrayList<>();
+        if (ciudadanos == null || ciudadanos.isEmpty()) return new ArrayList<>();
         List<Integer> idsCiudadanos = new ArrayList<>();
         for (Ciudadano c : ciudadanos) idsCiudadanos.add(c.getId());
         List<CiudadanoIntencion> todasLasIntenciones = intencionService.getIntencionesByCiudadanoIds(idsCiudadanos);
-        // 4. Agrupar en memoria usando un Map (ID_Ciudadano -> Lista_de_sus_Intenciones)
-        // Esto evita buscar en listas dentro del bucle
         java.util.Map<Integer, List<CiudadanoIntencion>> mapIntenciones = new java.util.HashMap<>();
         for (CiudadanoIntencion ci : todasLasIntenciones) {
             mapIntenciones.computeIfAbsent(ci.getIdCiudadano(), k -> new ArrayList<>()).add(ci);

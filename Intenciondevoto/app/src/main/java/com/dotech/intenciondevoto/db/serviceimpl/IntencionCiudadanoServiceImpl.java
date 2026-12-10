@@ -1,10 +1,9 @@
 package com.dotech.intenciondevoto.db.serviceimpl;
 
 import android.content.Context;
-import android.util.Log;
 
-import com.dotech.intenciondevoto.RegistroCiudadanoActivity;
 import com.dotech.intenciondevoto.db.tables.CiudadanoIntencion;
+import com.dotech.intenciondevoto.models.CandidatosDto;
 import com.dotech.intenciondevoto.utils.Common;
 import com.j256.ormlite.stmt.QueryBuilder;
 import com.j256.ormlite.stmt.UpdateBuilder;
@@ -32,14 +31,14 @@ public class IntencionCiudadanoServiceImpl extends DBServiceImpl<CiudadanoIntenc
         }
     }
 
-    public boolean actualizarIntencion(int idCiudadano, List<RegistroCiudadanoActivity.CandidatosObject> candidatos) {
+    public boolean actualizarIntencion(int idCiudadano, List<CandidatosDto> candidatos) {
         try {
-            for (RegistroCiudadanoActivity.CandidatosObject candidato : candidatos) {
+            for (CandidatosDto candidato : candidatos) {
                 UpdateBuilder<CiudadanoIntencion, Object> updateBuilder = daoImpl.getDao().updateBuilder();
                 updateBuilder.where().eq("idciudadano", idCiudadano)
                         .and().eq("idcargo", candidato.getIdCargo());
                 updateBuilder.updateColumnValue("intencionvoto", "Si");
-                updateBuilder.updateColumnValue("promovido", candidato.isPromovido() ? "Si" : "No");
+                updateBuilder.updateColumnValue("promovido", candidato.getPromovido());
                 updateBuilder.updateColumnValue("nombrecandidato", candidato.getNombre());
                 updateBuilder.update();
             }

@@ -2,7 +2,9 @@ package com.dotech.intenciondevoto.recyclerviews.listado_ciudadano;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -158,6 +160,10 @@ public class ListCiudadanoRecyclerAdapter extends RecyclerView.Adapter<ListCiuda
         // Colores según el voto
         if (voto.equalsIgnoreCase("Si")) {
             textView.setBackgroundResource(R.drawable.bd_tag_success); // Crear este drawable
+            if (!isPromovido) {
+                textView.setBackgroundTintList(ColorStateList.valueOf(context.getColor(R.color.yellow_light)));
+                textView.setBackgroundTintMode(PorterDuff.Mode.MULTIPLY);
+            }
         } else {
             textView.setBackgroundResource(R.drawable.bd_tag_neutral); // Crear este drawable
             textView.setTextColor(Color.DKGRAY);

@@ -24,6 +24,7 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/spinnerLayout"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -33,14 +34,17 @@
                     android:id="@+id/spinnerIntencion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none" />
+                    android:inputType="none"
+                    android:textColor="@color/black" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Campo Oculto: Otro Candidato -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilOtroCandidato"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:hint="Especifique otro candidato"
                 android:visibility="gone">
 
@@ -55,7 +59,8 @@
                 android:id="@+id/checkPromovido"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Promovido" />
+                android:text="Promovido"
+                android:visibility="gone" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

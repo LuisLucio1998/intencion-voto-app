@@ -26,6 +26,7 @@ import com.dotech.intenciondevoto.db.tables.SegmentoCategorias;
 import com.dotech.intenciondevoto.db.tables.Usuario;
 import com.dotech.intenciondevoto.db.tables.UsuarioCandidatos;
 import com.dotech.intenciondevoto.db.tables.Vivienda;
+import com.dotech.intenciondevoto.models.CandidatosDto;
 import com.dotech.intenciondevoto.models.NetworkResult;
 import com.dotech.intenciondevoto.models.SyncDataDTO;
 import com.dotech.intenciondevoto.utils.Common;
@@ -400,12 +401,12 @@ public class QueryRequest {
      * - partido
      * - estado
      *
-     * @param context contexto de la aplicación
+     * @param context                 contexto de la aplicación
      * @param checkLastSincronizacion si se debe verificar si ya se sincronizo hace menos de 6 horas
      * @return catalogos
      */
     public String syncCatalogos(Context context, boolean checkLastSincronizacion) {
-        if(checkLastSincronizacion) {
+        if (checkLastSincronizacion) {
             if (!Common.checkLastSincronizacionCatalogos(context)) {
                 Common.logInfo(TAG, "syncCatalogos: ya se sincronizo hace menos de 6 horas");
                 return null; // enviamos null porque ya se sincronizo
@@ -586,6 +587,18 @@ public class QueryRequest {
         return result;
     }
 
+    public NetworkResult<String> actualizarIntencionesVotoBatch(int idCiudadano, List<CandidatosDto> intenciones) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("idCiudadano", idCiudadano);
+        body.put("intenciones", intenciones);
+        String jsonBody = new Gson().toJson(body);
+        NetworkResult<String> result = performPostRaw("/api/ciudadano/actualizar_intencion_batch", jsonBody);
+        if (!result.isSuccess()) {
+            Common.logInfo(TAG, "actualizarIntencionesVotoBatch: " + result.getError());
+        }
+        return result;
+    }
+
     public NetworkResult<List<Municipio>> getMunicipiosByClave(String clave) {
         return performGetRequest("/api/municipios/by_clave?clave=" + clave, Municipio.class);
     }
@@ -631,7 +644,7 @@ public class QueryRequest {
     }
 
     public NetworkResult<SegmentoCategorias> saveSegmento(String jsonBody) {
-        return performPostObjectRequest("/api/catalogos/create_segmento", jsonBody,SegmentoCategorias.class);
+        return performPostObjectRequest("/api/catalogos/create_segmento", jsonBody, SegmentoCategorias.class);
 
     }
 }

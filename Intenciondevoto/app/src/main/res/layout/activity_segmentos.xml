@@ -23,9 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:contentDescription="Agregar Segmento"
-        app:backgroundTint="#009688"
-        app:srcCompat="@android:drawable/ic_input_add"
-        app:tint="@color/white" />
+        android:contentDescription="@string/agregar_segmento"
+        style="@style/fab_blue" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

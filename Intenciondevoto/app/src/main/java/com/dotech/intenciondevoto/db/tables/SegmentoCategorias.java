@@ -1,5 +1,7 @@
 package com.dotech.intenciondevoto.db.tables;
 
+import androidx.annotation.NonNull;
+
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
@@ -36,5 +38,11 @@ public class SegmentoCategorias {
 
     public void setYear(int year) {
         this.year = year;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return descripcion;
     }
 }

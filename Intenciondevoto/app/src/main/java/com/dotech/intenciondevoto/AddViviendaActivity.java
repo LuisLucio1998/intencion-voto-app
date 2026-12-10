@@ -35,7 +35,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
 
 public class AddViviendaActivity extends AppCompatActivity {
     public static final String TAG = AddViviendaActivity.class.getName();
